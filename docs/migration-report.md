@@ -31,7 +31,7 @@ steps:
               queue: purity-macos
 ```
 
-Workflow changes: GitHub-runner disk cleanup (host file deletion, `docker system prune`, Gradle/npm cache removal) and the KVM udev step are removed because they would damage persistent agents. Mac Catalyst triggers on PR `opened`/`reopened`/`synchronize`, reads labels through the unauthenticated public GitHub API because self-hosted jobs receive no GitHub token, and no longer posts a PR comment with the DMG link. `workflow_dispatch` is retained in all workflows; its behaviour in Buildkite manual builds is not documented for the custom importer.
+Workflow changes: GitHub-runner disk cleanup (host file deletion, `docker system prune`, Gradle/npm cache removal) and the KVM udev step are removed because they would damage persistent agents. Every workflow declares `permissions: {}`: Buildkite issues workflow tokens only to hosted agents, and build #9 showed a workflow with `permissions: contents: read` failing with "Workflow access tokens are disabled for this pipeline". Mac Catalyst triggers on PR `opened`/`reopened`/`synchronize`, reads labels through the unauthenticated public GitHub API because self-hosted jobs receive no GitHub token, and no longer posts a PR comment with the DMG link. `workflow_dispatch` is retained in all workflows; its behaviour in Buildkite manual builds is not documented for the custom importer.
 
 Required outside the repository:
 

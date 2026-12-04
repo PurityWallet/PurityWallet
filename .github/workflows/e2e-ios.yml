@@ -2,8 +2,7 @@ name: Tests e2e iOS
 
 on: [pull_request]
 
-permissions:
-  contents: read
+permissions: {}
 
 concurrency:
   group: e2e-ios-${{ github.ref }}

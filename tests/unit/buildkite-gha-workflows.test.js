@@ -27,6 +27,14 @@ it('does not depend on a GitHub token, which self-hosted jobs do not receive', (
   }
 });
 
+it.each(workflowFiles)('requests no workflow token in %s', file => {
+  const workflow = workflows[workflowFiles.indexOf(file)];
+  expect(workflow.permissions).toEqual({});
+  for (const job of Object.values(workflow.jobs)) {
+    expect(job.permissions).toBeUndefined();
+  }
+});
+
 it('triggers the Catalyst build on PR events Buildkite delivers', () => {
   expect(catalyst.on).toEqual({
     workflow_dispatch: null,
