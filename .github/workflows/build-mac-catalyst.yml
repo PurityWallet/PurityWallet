@@ -5,7 +5,7 @@ on:
   pull_request:
     branches:
       - master
-    types: [labeled, synchronize]
+    types: [opened, reopened, synchronize]
 
 concurrency:
   group: catalyst-build-${{ github.event.pull_request.number || github.run_id }}
@@ -13,10 +13,6 @@ concurrency:
 
 jobs:
   build:
-    if: >
-      github.event_name == 'workflow_dispatch' ||
-      (github.event.action == 'labeled' && (github.event.label.name == 'mac-dmg' || github.event.label.name == 'testflight')) ||
-      github.event.action == 'synchronize'
     runs-on: macos-15
     timeout-minutes: 120
 
@@ -121,7 +117,6 @@ jobs:
           KEYCHAIN_PASSWORD: ${{ secrets.KEYCHAIN_PASSWORD }}
 
       - name: Upload Mac Catalyst DMG
-        id: upload_dmg
         if: success() && (github.event_name == 'workflow_dispatch' || steps.labels.outputs.has_mac_dmg == 'true')
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
@@ -151,37 +146,3 @@ jobs:
       - name: Cleanup temporary keychain
         if: always() && steps.labels.outputs.upload_testflight == 'true'
         run: security delete-keychain build.keychain || true
-
-      - name: Comment on PR with DMG link
-        if: success() && github.event_name == 'pull_request' && steps.labels.outputs.has_mac_dmg == 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          UPLOADED_TO_TF: ${{ steps.labels.outputs.upload_testflight }}
-        run: |
-          ARTIFACT_URL="https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}/artifacts/${{ steps.upload_dmg.outputs.artifact-id }}"
-          COMMENT_TAG="<!-- catalyst-dmg-link -->"
-
-          TF_LINE=""
-          if [[ "$UPLOADED_TO_TF" == "true" ]]; then
-            TF_LINE=$'\n\n**Also uploaded to TestFlight.** Check [App Store Connect](https://appstoreconnect.apple.com) for the build.'
-          fi
-
-          COMMENT_FILE="$(mktemp)"
-          {
-            printf '%s\n' "${COMMENT_TAG}"
-            printf '### Mac Catalyst Build\n\n'
-            printf 'The Mac Catalyst DMG is ready for download:\n\n'
-            printf '[Download BlueWallet-Mac-Catalyst.dmg](%s)\n' "${ARTIFACT_URL}"
-            if [[ -n "$TF_LINE" ]]; then
-              printf '%s\n' "${TF_LINE}"
-            fi
-            printf '<sub>Built from `%s`</sub>\n' "${{ github.sha }}"
-          } >"${COMMENT_FILE}"
-
-          gh api "repos/${{ github.repository }}/issues/${{ github.event.pull_request.number }}/comments" \
-            --paginate --jq '.[] | select(.body | contains("<!-- catalyst-dmg-link -->")) | .id' | \
-            while read -r comment_id; do
-              gh api -X DELETE "repos/${{ github.repository }}/issues/comments/${comment_id}" || true
-            done
-
-          gh pr comment "${{ github.event.pull_request.number }}" --body-file "${COMMENT_FILE}"

@@ -23,3 +23,4 @@
 - [TASK-021: Independent iOS identity and historical release record](TASK-021.md) — prior local TASK-008; current Apple identity follows TASK-019.
 - [TASK-022: Deploy BitcoinPurity payment notifications](TASK-022.md) — REQ-018; prior local TASK-009, including retention disclosures and historical TestFlight verification.
 - [TASK-023: Remove Android and iOS release signing from CI](TASK-023.md) — REQ-019; unsigned build artifacts replace signed releases and TestFlight upload.
+- [TASK-024: Run GitHub workflows on Buildkite](TASK-024.md) — REQ-020; native GitHub Actions compatibility, Mac Catalyst trigger adapted.

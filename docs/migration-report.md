@@ -1,5 +1,11 @@
 # Migration report
 
+## GitHub Actions to Buildkite
+
+REQ-020 / TASK-024 runs the existing `.github/workflows/*.yml` files on Buildkite through its native GitHub Actions setup. The only workflow change is Mac Catalyst: Buildkite delivers PR `opened`/`reopened`/`synchronize` activities only and caps PR build tokens at `contents: read`, so the build now triggers on those events with the existing `mac-dmg`/`testflight` label check and no longer posts a PR comment with the DMG link. `workflow_dispatch` is retained in all workflows; Buildkite documents that its current runtime rejects workflows declaring it, so those builds will fail on Buildkite until supported (manual runs use Buildkite's New Build > Run a workflow).
+
+Required outside the repository: create the GitHub Actions pipeline in Buildkite, create Buildkite secrets with the existing names (`bk secret migrate github-actions`), provide `linux-medium` and `macos-15`/`macos-26` (or `macos-medium`) hosted queues with suitable Xcode base images, and disable GitHub Actions for the repository to avoid duplicate runs. Fork PRs are not built. Android E2E depends on KVM on the Linux queue, which is unverified. No workflow has been run on Buildkite.
+
 ## Unsigned Android and iOS CI builds
 
 REQ-019 / TASK-023 supersedes CI release-signing behavior in REQ-011 / TASK-013. Remove Android keystore/signing steps and Apple keychain/provisioning/export/TestFlight steps from the release workflows. Retain build-number progression and upload explicitly unsigned APK and compressed iOS archive artifacts. Existing identities, wallet data, local/manual signed-release tools, PR validation, and production signing/upgrade requirements remain unchanged. No service deployment or app-store change is performed.

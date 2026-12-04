@@ -143,6 +143,10 @@ Android E2E preparation waits for boot broadcasts (at most 120 seconds) and clos
 
 Default creation and entropy tests follow the preselected on-chain wallet type. Three vault-creation cases follow the production wallet-type flag; Lightning scan branches follow the Lightning flag. Multisig UR import and Send/Coin Control remain native UI checks. Historical Bitcoin hardware signatures are decoded, combined and cryptographically validated offline, without assuming Bitcoin funds exist on Purity. Production feature flags, endpoints and transaction rules remain unchanged.
 
+## Buildkite GitHub Actions compatibility (REQ-020)
+
+All `.github/workflows/*.yml` files run on Buildkite through its native GitHub Actions setup; the repository adds no Buildkite pipeline file. Triggers, steps, artifacts and REQ-019 unsigned release behavior are retained, including `workflow_dispatch`. The Mac Catalyst workflow runs on PR `opened`/`reopened`/`synchronize` events and builds only when the PR has the `mac-dmg` label (`testflight` additionally uploads to TestFlight); adding a label alone no longer starts a build, and no PR comment is posted. Secrets, hosted queues and disabling GitHub-hosted runs are Buildkite/GitHub settings.
+
 ## Unsigned CI release artifacts (REQ-019)
 
 Android CI builds a Release APK without a keystore or post-build signing and uploads it as `unsigned-apk`. iOS CI archives the Release app for a generic physical iOS device with code signing disabled, then uploads the `.xcarchive` as a compressed `unsigned-ios-archive` artifact. Both preserve the app version and timestamp-based build number.

@@ -138,3 +138,10 @@
 - Build and upload an unsigned iOS device archive with code signing disabled; do not create/import signing keychains, fetch provisioning profiles, export an App Store IPA, or upload to TestFlight in CI.
 - Remove CI dependencies on Android and Apple release-signing credentials. Retain local/manual signed-release tooling and production signing requirements outside these workflows.
 - Label CI artifacts as unsigned. They require appropriate signing before installation or distribution and do not verify a production release or upgrade.
+
+## REQ-020: Run GitHub workflows on Buildkite through GitHub Actions compatibility
+
+- Run the existing `.github/workflows/*.yml` files unchanged in location on Buildkite through its native GitHub Actions setup (a GitHub Actions pipeline created in the Buildkite UI). No `.buildkite` pipeline file or plugin step is added.
+- Keep existing triggers, including `workflow_dispatch`, job steps, artifacts, and the REQ-019 unsigned release behavior.
+- The Mac Catalyst workflow builds on PR `opened`, `reopened`, and `synchronize` events when the PR carries the `mac-dmg` label (`testflight` additionally uploads to TestFlight). It no longer depends on `labeled` events or posts PR comments; the DMG remains a build artifact.
+- Buildkite secrets with the existing GitHub secret names, the hosted queues mapped from `runs-on`, and disabling the duplicate GitHub Actions runs are configured outside the repository.
