@@ -20,10 +20,12 @@ jobs:
       - name: Check PR labels
         if: github.event_name == 'pull_request'
         id: labels
+        shell: bash
         env:
-          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
-          LABELS=$(gh api "repos/${{ github.repository }}/issues/${{ github.event.pull_request.number }}/labels" --jq '.[].name' | tr '\n' ',')
+          LABELS=$(curl -fsSL "https://api.github.com/repos/${REPOSITORY}/issues/${PR_NUMBER}/labels" | jq -r '.[].name' | tr '\n' ',')
           echo "all=${LABELS}" >> $GITHUB_OUTPUT
           if [[ "$LABELS" == *"mac-dmg"* ]]; then
             echo "has_mac_dmg=true" >> $GITHUB_OUTPUT

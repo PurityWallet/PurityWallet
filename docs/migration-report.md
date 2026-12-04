@@ -1,10 +1,19 @@
 # Migration report
 
-## GitHub Actions to Buildkite
+## GitHub Actions to self-hosted Buildkite agents
 
-REQ-020 / TASK-024 runs the existing `.github/workflows/*.yml` files on Buildkite through its native GitHub Actions setup. The only workflow change is Mac Catalyst: Buildkite delivers PR `opened`/`reopened`/`synchronize` activities only and caps PR build tokens at `contents: read`, so the build now triggers on those events with the existing `mac-dmg`/`testflight` label check and no longer posts a PR comment with the DMG link. `workflow_dispatch` is retained in all workflows; Buildkite documents that its current runtime rejects workflows declaring it, so those builds will fail on Buildkite until supported (manual runs use Buildkite's New Build > Run a workflow).
+REQ-020 / TASK-024 runs the existing `.github/workflows/*.yml` files on self-hosted Buildkite agents. Buildkite's native GitHub Actions pipeline only resolves Buildkite-hosted queues, so `.buildkite/pipeline.yml` uses the custom importer: `buildkite-gha upload` on the `linux` queue with every workflow path and `--runner-queue` mappings (`ubuntu-*` to `linux`, `macos-*` to `macos`). The Buildkite pipeline must be a regular pipeline triggered by the GitHub webhook, not a GitHub Actions pipeline.
 
-Required outside the repository: create the GitHub Actions pipeline in Buildkite, create Buildkite secrets with the existing names (`bk secret migrate github-actions`), provide `linux-medium` and `macos-15`/`macos-26` (or `macos-medium`) hosted queues with suitable Xcode base images, and disable GitHub Actions for the repository to avoid duplicate runs. Fork PRs are not built. Android E2E depends on KVM on the Linux queue, which is unverified. No workflow has been run on Buildkite.
+Workflow changes: GitHub-runner disk cleanup (host file deletion, `docker system prune`, Gradle/npm cache removal) and the KVM udev step are removed because they would damage persistent agents. Mac Catalyst triggers on PR `opened`/`reopened`/`synchronize`, reads labels through the unauthenticated public GitHub API because self-hosted jobs receive no GitHub token, and no longer posts a PR comment with the DMG link. `workflow_dispatch` is retained in all workflows; its behaviour in Buildkite manual builds is not documented for the custom importer.
+
+Required outside the repository:
+
+- Run Buildkite agent v3.129 or newer.
+- On `linux` (amd64) agents, install `buildkite-gha` and a darwin/arm64 `buildkite-gha` executable at `/opt/buildkite-gha/darwin-arm64/buildkite-gha`, plus mise, Docker, `/dev/kvm` access, writable `/opt/hostedtoolcache`, and noninteractive sudo.
+- On `macos` (Apple silicon) agents, install Xcode with the iOS simulator runtimes, Homebrew, `curl`/`jq`, and noninteractive sudo. Also provide writable `/Users/runner` paths used by the workflows (`/Users/runner/.ccache`, `/Users/runner/hostedtoolcache`).
+- Create Buildkite secrets with the existing names, allow the pipeline to read them, disable fork-PR builds (persistent agents expose secrets and host state to PR code), and disable GitHub Actions to avoid duplicate runs.
+
+Not verified: `buildkite-gha validate`/`upload` were not run, and no workflow has run on Buildkite. Buildkite documents that persistent self-hosted agents let workflow code read host resources and leave state for later jobs.
 
 ## Unsigned Android and iOS CI builds
 

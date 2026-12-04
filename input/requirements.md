@@ -139,9 +139,11 @@
 - Remove CI dependencies on Android and Apple release-signing credentials. Retain local/manual signed-release tooling and production signing requirements outside these workflows.
 - Label CI artifacts as unsigned. They require appropriate signing before installation or distribution and do not verify a production release or upgrade.
 
-## REQ-020: Run GitHub workflows on Buildkite through GitHub Actions compatibility
+## REQ-020: Run GitHub workflows on self-hosted Buildkite agents through GitHub Actions compatibility
 
-- Run the existing `.github/workflows/*.yml` files unchanged in location on Buildkite through its native GitHub Actions setup (a GitHub Actions pipeline created in the Buildkite UI). No `.buildkite` pipeline file or plugin step is added.
+- Run every `.github/workflows/*.yml` file on self-hosted Buildkite agents. `.buildkite/pipeline.yml` imports them with `buildkite-gha upload` on the `linux` queue, which selects workflows by the build's GitHub event; the Buildkite pipeline is a regular pipeline triggered by the GitHub webhook.
+- Map `ubuntu-latest` and `ubuntu-24.04` to the `linux` queue and `macos-15` and `macos-26` to the `macos` queue.
 - Keep existing triggers, including `workflow_dispatch`, job steps, artifacts, and the REQ-019 unsigned release behavior.
-- The Mac Catalyst workflow builds on PR `opened`, `reopened`, and `synchronize` events when the PR carries the `mac-dmg` label (`testflight` additionally uploads to TestFlight). It no longer depends on `labeled` events or posts PR comments; the DMG remains a build artifact.
-- Buildkite secrets with the existing GitHub secret names, the hosted queues mapped from `runs-on`, and disabling the duplicate GitHub Actions runs are configured outside the repository.
+- Remove steps written for disposable GitHub-hosted runners that delete host files, prune Docker, clear shared caches, or change host udev/KVM rules. Agent hosts provide disk space and KVM access.
+- Self-hosted jobs receive no GitHub token. The Mac Catalyst workflow reads labels of the public repository's PR through the unauthenticated GitHub API, builds on PR `opened`, `reopened`, and `synchronize` events when the PR has the `mac-dmg` label (`testflight` additionally uploads to TestFlight), and does not post PR comments; the DMG remains a build artifact.
+- Agent installation, Buildkite secrets with the existing GitHub secret names, fork-PR policy, and disabling GitHub Actions are configured outside the repository.

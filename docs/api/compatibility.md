@@ -70,7 +70,7 @@ Multisig CI validation reconciles the existing wallet balance with transaction h
 
 Release-build workflows remain limited to `master` pushes/manual dispatch. Under REQ-019 CI produces unsigned Android APK and iOS archive artifacts without signing credentials or TestFlight upload. This changes build/distribution behavior only; local/manual signing, application identities, wallet APIs/storage, and native PR E2E checks remain unchanged. Unsigned artifacts are not production-signed updates.
 
-REQ-020 moves workflow execution to Buildkite's GitHub Actions compatibility. It changes CI hosting only; application APIs, storage, identities and release artifacts are unchanged.
+REQ-020 moves workflow execution to self-hosted Buildkite agents through Buildkite's GitHub Actions compatibility. It changes CI hosting only; application APIs, storage, identities and release artifacts are unchanged.
 
 Android E2E boot preparation uses standard API 36 `am` shell commands before Detox starts. It changes no application APIs, permissions, wallet state, runtime dialog policy or test selection.
 
