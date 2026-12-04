@@ -62,9 +62,6 @@ jobs:
   test:
     runs-on: ubuntu-24.04
     needs: build
-    env:
-      HD_MNEMONIC: ${{ secrets.HD_MNEMONIC }}
-      HD_MNEMONIC_BIP84: ${{ secrets.HD_MNEMONIC_BIP84 }}
 
     steps:
     - name: Checkout

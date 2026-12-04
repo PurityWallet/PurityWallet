@@ -9,12 +9,13 @@ Requirement: REQ-020
 - Define the Buildkite pipeline Steps in the Buildkite UI (recorded in the migration report): import every `.github/workflows/*.yml` file with the `github-actions` Buildkite plugin on the self-hosted `linux-small` queue and map `ubuntu-*` jobs to `purity-linux` and `macos-*` jobs to `purity-macos`. The repository has no `.buildkite` file.
 - Keep all triggers, including `workflow_dispatch`.
 - Declare `permissions: {}` in every workflow so no job requests a workflow token.
+- Remove the ten test-wallet secret references; the tests that need them skip themselves.
 - Remove GitHub-runner disk cleanup and KVM udev steps that would modify persistent agents.
 - Trigger Mac Catalyst on PR `opened`/`reopened`/`synchronize`, read labels without a GitHub token, and remove the PR comment step.
 
 ## Verification
 
-- `tests/unit/buildkite-gha-workflows.test.js` failed before the change and passed afterwards. It checks that no workflow modifies the agent host, needs a GitHub token or requests workflow permissions, the Catalyst triggers, and that the Catalyst label step parses labels from a stubbed API and fails if the lookup fails.
+- `tests/unit/buildkite-gha-workflows.test.js` failed before the change and passed afterwards. It checks that no workflow modifies the agent host, needs a GitHub token, requests workflow permissions or references test-wallet secrets, the Catalyst triggers, and that the Catalyst label step parses labels from a stubbed API and fails if the lookup fails.
 - `tests/unit/unsigned-release-workflows.test.js` still passes; ESLint passes on the new test.
 
 ## Not done

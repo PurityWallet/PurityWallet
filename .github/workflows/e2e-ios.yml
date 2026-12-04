@@ -180,9 +180,6 @@ jobs:
           - { id: wrapped-multisig, spec: bluewallet.spec.js, pattern: can create wrapped segwit 2of2 }
           - { id: private-fixtures, spec: bluewallet2.spec.js, pattern: '.*' }
           - { id: watch-only, spec: bluewallet3.spec.js, pattern: '.*' }
-    env:
-      HD_MNEMONIC: ${{ secrets.HD_MNEMONIC }}
-      HD_MNEMONIC_BIP84: ${{ secrets.HD_MNEMONIC_BIP84 }}
 
     steps:
       - name: Checkout

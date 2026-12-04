@@ -27,6 +27,14 @@ it('does not depend on a GitHub token, which self-hosted jobs do not receive', (
   }
 });
 
+it('does not reference optional test-wallet secrets, which Buildkite requires to exist', () => {
+  for (const workflow of workflows) {
+    expect(JSON.stringify(workflow)).not.toMatch(
+      /secrets\.(HD_MNEMONIC|HD_MNEMONIC_BIP84|BIP47_HD_MNEMONIC|HD_MNEMONIC_BIP49|HD_MNEMONIC_OLD|HD_MNEMONIC_BIP49_MANY_TX|HD_MNEMONIC_BREAD|FAULTY_ZPUB|MNEMONICS_COBO|MNEMONICS_COLDCARD)\b/,
+    );
+  }
+});
+
 it.each(workflowFiles)('requests no workflow token in %s', file => {
   const workflow = workflows[workflowFiles.indexOf(file)];
   expect(workflow.permissions).toEqual({});

@@ -3,10 +3,6 @@ name: Tests
 # https://dev.to/edvinasbartkus/running-react-native-detox-tests-for-ios-and-android-on-github-actions-2ekn
 # https://medium.com/@reime005/the-best-ci-cd-for-react-native-with-e2e-support-4860b4aaab29
 
-env:
-  HD_MNEMONIC: ${{ secrets.HD_MNEMONIC }}
-  HD_MNEMONIC_BIP84: ${{ secrets.HD_MNEMONIC_BIP84 }}
-
 on: [pull_request]
 
 permissions: {}
@@ -51,17 +47,6 @@ jobs:
 
     - name: Run tests
       run: npm run unit
-      env:
-        BIP47_HD_MNEMONIC: ${{ secrets.BIP47_HD_MNEMONIC}}
-        HD_MNEMONIC: ${{ secrets.HD_MNEMONIC }}
-        HD_MNEMONIC_BIP49: ${{ secrets.HD_MNEMONIC_BIP49 }}
-        HD_MNEMONIC_OLD: ${{ secrets.HD_MNEMONIC_OLD }}
-        HD_MNEMONIC_BIP49_MANY_TX: ${{ secrets.HD_MNEMONIC_BIP49_MANY_TX }}
-        HD_MNEMONIC_BIP84: ${{ secrets.HD_MNEMONIC_BIP84 }}
-        HD_MNEMONIC_BREAD: ${{ secrets.HD_MNEMONIC_BREAD }}
-        FAULTY_ZPUB: ${{ secrets.FAULTY_ZPUB }}
-        MNEMONICS_COBO: ${{ secrets.MNEMONICS_COBO }}
-        MNEMONICS_COLDCARD: ${{ secrets.MNEMONICS_COLDCARD }}
 
   integration:
     runs-on: ubuntu-latest
@@ -83,14 +68,4 @@ jobs:
     - name: Run tests
       run: npm run integration || npm run integration || npm run integration || npm run integration
       env:
-        BIP47_HD_MNEMONIC: ${{ secrets.BIP47_HD_MNEMONIC}}
-        HD_MNEMONIC: ${{ secrets.HD_MNEMONIC }}
-        HD_MNEMONIC_BIP49: ${{ secrets.HD_MNEMONIC_BIP49 }}
-        HD_MNEMONIC_OLD: ${{ secrets.HD_MNEMONIC_OLD }}
-        HD_MNEMONIC_BIP49_MANY_TX: ${{ secrets.HD_MNEMONIC_BIP49_MANY_TX }}
-        HD_MNEMONIC_BIP84: ${{ secrets.HD_MNEMONIC_BIP84 }}
-        HD_MNEMONIC_BREAD: ${{ secrets.HD_MNEMONIC_BREAD }}
-        FAULTY_ZPUB: ${{ secrets.FAULTY_ZPUB }}
-        MNEMONICS_COBO: ${{ secrets.MNEMONICS_COBO }}
-        MNEMONICS_COLDCARD: ${{ secrets.MNEMONICS_COLDCARD }}
         RETRY: 1
