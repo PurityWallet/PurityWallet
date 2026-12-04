@@ -2,13 +2,12 @@ name: Build Mac Catalyst
 
 on:
   workflow_dispatch:
-  pull_request:
-    branches:
+  push:
+    branches-ignore:
       - master
-    types: [opened, reopened, synchronize]
 
 concurrency:
-  group: catalyst-build-${{ github.event.pull_request.number || github.run_id }}
+  group: catalyst-build-${{ github.event_name == 'push' && github.ref || github.run_id }}
   cancel-in-progress: true
 
 permissions: {}
@@ -20,14 +19,15 @@ jobs:
 
     steps:
       - name: Check PR labels
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'push'
         id: labels
         shell: bash
         env:
           REPOSITORY: ${{ github.repository }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
+          OWNER: ${{ github.repository_owner }}
+          BRANCH: ${{ github.ref_name }}
         run: |
-          LABELS=$(curl -fsSL "https://api.github.com/repos/${REPOSITORY}/issues/${PR_NUMBER}/labels" | jq -r '.[].name' | tr '\n' ',')
+          LABELS=$(curl -fsSL "https://api.github.com/repos/${REPOSITORY}/pulls?state=open&base=master&head=${OWNER}:${BRANCH}" | jq -r '.[].labels[].name' | tr '\n' ',')
           echo "all=${LABELS}" >> $GITHUB_OUTPUT
           if [[ "$LABELS" == *"mac-dmg"* ]]; then
             echo "has_mac_dmg=true" >> $GITHUB_OUTPUT
@@ -42,7 +42,7 @@ jobs:
           echo "Labels on PR: ${LABELS}"
 
       - name: Skip if mac-dmg label not present
-        if: github.event_name == 'pull_request' && steps.labels.outputs.has_mac_dmg != 'true'
+        if: github.event_name == 'push' && steps.labels.outputs.has_mac_dmg != 'true'
         run: |
           echo "mac-dmg label not found on PR — skipping build."
           exit 0
@@ -143,7 +143,7 @@ jobs:
           CATALYST_TEAM_ID: ${{ secrets.CATALYST_TEAM_ID }}
           TEAM_ID: ${{ secrets.TEAM_ID }}
           BRANCH_NAME: ${{ github.head_ref || github.ref_name }}
-          LATEST_COMMIT_MESSAGE: ${{ github.event.pull_request.title || 'Manual build' }}
+          LATEST_COMMIT_MESSAGE: ${{ github.event.head_commit.message || 'Manual build' }}
 
       - name: Cleanup App Store Connect API Key JSON
         if: always() && steps.labels.outputs.upload_testflight == 'true'

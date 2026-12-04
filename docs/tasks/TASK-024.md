@@ -13,7 +13,7 @@ Requirement: REQ-020
 - Declare `permissions: {}` in every workflow and pass `token: ''` to setup actions whose `token` input defaults to `github.token`, so no workflow token is needed.
 - Remove the ten test-wallet secret references; the tests that need them skip themselves.
 - Remove GitHub-runner disk cleanup and KVM udev steps that would modify persistent agents.
-- Trigger Mac Catalyst on PR `opened`/`reopened`/`synchronize`, read labels without a GitHub token, and remove the PR comment step.
+- Trigger Mac Catalyst on pushes to every branch except `master`, read the labels of the branch's open PR without a GitHub token, and remove the PR comment step.
 
 ## Verification
 

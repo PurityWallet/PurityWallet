@@ -52,15 +52,12 @@ it.each(workflowFiles)('requests no workflow token in %s', file => {
   }
 });
 
-it('triggers the Catalyst build on PR events Buildkite delivers', () => {
+it('triggers the Catalyst build on pushes to every branch except master', () => {
   expect(catalyst.on).toEqual({
     workflow_dispatch: null,
-    pull_request: {
-      branches: ['master'],
-      types: ['opened', 'reopened', 'synchronize'],
-    },
+    push: { 'branches-ignore': ['master'] },
   });
-  expect(JSON.stringify(catalyst)).not.toMatch(/'labeled'|github\.event\.label/);
+  expect(JSON.stringify(catalyst)).not.toMatch(/pull_request/);
 });
 
 describe('Catalyst label check', () => {
@@ -76,15 +73,19 @@ describe('Catalyst label check', () => {
     [['mac-dmg'], 'true', 'false'],
     [['testflight'], 'false', 'false'],
     [['testflight', 'mac-dmg'], 'true', 'true'],
-  ])('reads public PR labels %j', (labels, macDmg, testflight) => {
+    [null, 'false', 'false'],
+  ])("reads labels of the branch's open PR %j", (labels, macDmg, testflight) => {
     const step = catalyst.jobs.build.steps.find(item => item.id === 'labels');
+    expect(step.if).toBe("github.event_name == 'push'");
     expect(step.env).toEqual({
       REPOSITORY: '${{ github.repository }}',
-      PR_NUMBER: '${{ github.event.pull_request.number }}',
+      OWNER: '${{ github.repository_owner }}',
+      BRANCH: '${{ github.ref_name }}',
     });
+    const pulls = labels ? [{ labels: labels.map(name => ({ name })) }] : [];
     fs.writeFileSync(
       path.join(directory, 'bin/curl'),
-      `#!/bin/bash\nprintf '%s\\n' "$@" > "${directory}/curl-arguments"\necho '${JSON.stringify(labels.map(name => ({ name })))}'\n`,
+      `#!/bin/bash\nprintf '%s\\n' "$@" > "${directory}/curl-arguments"\necho '${JSON.stringify(pulls)}'\n`,
       { mode: 0o755 },
     );
     const outputs = path.join(directory, 'outputs');
@@ -93,13 +94,14 @@ describe('Catalyst label check', () => {
         PATH: `${path.join(directory, 'bin')}:${process.env.PATH}`,
         GITHUB_OUTPUT: outputs,
         REPOSITORY: 'PurityWallet/PurityWallet',
-        PR_NUMBER: '42',
+        OWNER: 'PurityWallet',
+        BRANCH: 'feature/dmg',
       },
       encoding: 'utf8',
     });
     expect(result.status).toBe(0);
     expect(fs.readFileSync(path.join(directory, 'curl-arguments'), 'utf8')).toContain(
-      'https://api.github.com/repos/PurityWallet/PurityWallet/issues/42/labels',
+      'https://api.github.com/repos/PurityWallet/PurityWallet/pulls?state=open&base=master&head=PurityWallet:feature/dmg',
     );
     const values = Object.fromEntries(
       fs
