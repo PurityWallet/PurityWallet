@@ -5,8 +5,7 @@ name: Tests
 
 on: [pull_request]
 
-permissions:
-  contents: read
+permissions: {}
 
 jobs:
   lint:
@@ -20,6 +19,7 @@ jobs:
     - name: Specify node version
       uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
       with:
+        token: ''
         node-version: 24
         cache: 'npm'
 
@@ -40,6 +40,7 @@ jobs:
     - name: Specify node version
       uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
       with:
+        token: ''
         node-version: 24
         cache: 'npm'
 

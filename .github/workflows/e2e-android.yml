@@ -2,8 +2,7 @@ name: Tests e2e Android
 
 on: [pull_request]
 
-permissions:
-  contents: read
+permissions: {}
 
 concurrency:
   group: e2e-android-${{ github.ref }}
@@ -20,6 +19,7 @@ jobs:
     - name: Specify node version
       uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
       with:
+        token: ''
         node-version: 24
         cache: 'npm'
 
@@ -39,6 +39,7 @@ jobs:
     - name: Use specific Java version for sdkmanager to work
       uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
       with:
+        token: ''
         distribution: 'temurin'
         java-version: '17'
 
@@ -74,6 +75,7 @@ jobs:
     - name: Specify node version
       uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
       with:
+        token: ''
         node-version: 24
         cache: 'npm'
 
@@ -83,6 +85,7 @@ jobs:
     - name: Use specific Java version for sdkmanager to work
       uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
       with:
+        token: ''
         distribution: 'temurin'
         java-version: '17'
 

@@ -2,8 +2,7 @@ name: Tests e2e iOS
 
 on: [pull_request]
 
-permissions:
-  contents: read
+permissions: {}
 
 concurrency:
   group: e2e-ios-${{ github.ref }}
@@ -24,12 +23,14 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
+          token: ''
           node-version: 24
           cache: 'npm'
 
       - name: Setup Ruby
         uses: ruby/setup-ruby@95ef2b042f9d7a56d8268cba8559e2842e2ad01b # v1.321.0
         with:
+          token: ''
           ruby-version: "3.4.10"
           bundler-cache: true
 
@@ -189,6 +190,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
+          token: ''
           node-version: 24
           cache: 'npm'
 
