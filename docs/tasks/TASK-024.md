@@ -1,12 +1,12 @@
 # TASK-024: Run GitHub workflows on self-hosted Buildkite agents
 
-Status: Complete (source and local validation; no Buildkite build run)
+Status: Complete (source and local validation; Buildkite import verified, workflow jobs not yet passing on self-hosted agents)
 
 Requirement: REQ-020
 
 ## Scope
 
-- Define the Buildkite pipeline Steps in the Buildkite UI (recorded in the migration report): import every `.github/workflows/*.yml` file with `buildkite-gha upload` on the self-hosted `linux-small` queue, using pinned checksum-verified release binaries, and map `ubuntu-*` jobs to `purity-linux` and `macos-*` jobs to `purity-macos`. The repository has no `.buildkite` file.
+- Define the Buildkite pipeline Steps in the Buildkite UI (recorded in the migration report): import every `.github/workflows/*.yml` file with the `github-actions` Buildkite plugin on the self-hosted `linux-small` queue and map `ubuntu-*` jobs to `purity-linux` and `macos-*` jobs to `purity-macos`. The repository has no `.buildkite` file.
 - Keep all triggers, including `workflow_dispatch`.
 - Remove GitHub-runner disk cleanup and KVM udev steps that would modify persistent agents.
 - Trigger Mac Catalyst on PR `opened`/`reopened`/`synchronize`, read labels without a GitHub token, and remove the PR comment step.
@@ -18,6 +18,6 @@ Requirement: REQ-020
 
 ## Not done
 
-- `buildkite-gha validate`/`upload` were not run (CLI not installed in this environment), and no build ran on Buildkite.
+- Buildkite PR builds imported every workflow and scheduled jobs on the self-hosted queues, but no generated workflow job has completed there yet.
 - The UI Steps are not checked by tests; workflow or `runs-on` changes must be mirrored there manually.
 - Agent installation, Buildkite secrets, fork-PR policy and disabling GitHub Actions are settings outside the repository; see the migration report.
