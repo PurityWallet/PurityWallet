@@ -19,4 +19,18 @@ describe('PurityWallet feature visibility', () => {
     expect(addWalletStack).toContain('...(isLightningUiEnabled');
     expect(networkSettings).toContain('{isLightningUiEnabled && (');
   });
+
+  it('disables entries that only serve the legacy Bitcoin chain', () => {
+    const features = read('blue_modules/features.ts');
+
+    expect(features).toContain('export const isBuyBitcoinEnabled = false');
+    expect(features).toContain('export const isMempoolAcceleratorEnabled = false');
+  });
+
+  it('offers the rate button only for the Android store listing', () => {
+    const about = read('screen/settings/About.tsx');
+
+    expect(about).toContain("{Platform.OS === 'android' && hasGmsSync() && (");
+    expect(about).not.toContain('itunes.apple.com');
+  });
 });

@@ -261,8 +261,16 @@ const setup = (confirmations: number, lastFetch: number) => {
   return { walletMock, view, update };
 };
 
+let mockMempoolAcceleratorEnabled = false;
+jest.mock('../../blue_modules/features', () => ({
+  get isMempoolAcceleratorEnabled() {
+    return mockMempoolAcceleratorEnabled;
+  },
+}));
+
 describe('TransactionStatus regression', () => {
   beforeEach(() => {
+    mockMempoolAcceleratorEnabled = false;
     mockStorageState = {
       wallets: [],
       txMetadata: {},
@@ -568,18 +576,35 @@ describe('TransactionStatus regression', () => {
     expect(BlueElectrum.getBlockTimestamps).not.toHaveBeenCalled();
   });
 
-  it('opens mempool.space when an unconfirmed tx cannot be sped up in-app', async () => {
-    const { Linking } = require('react-native');
-    const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(true);
-
-    const walletMock = {
+  const unbumpableWalletMock = () =>
+    ({
       getID: () => 'mock-wallet',
       getTransactions: jest.fn(() => [{ ...mockTxBase, confirmations: 0 }]),
       getLastTxFetch: jest.fn(() => 1000),
       allowRBF: jest.fn(() => false),
       preferredBalanceUnit: 'BTC',
       type: 'watchOnly',
-    } as any;
+    }) as any;
+
+  it('offers no mempool.space accelerator while it is disabled', async () => {
+    const walletMock = unbumpableWalletMock();
+    mockStorageState = { ...mockStorageState, wallets: [walletMock] };
+    mockWalletSubscribe = walletMock;
+
+    const view = render(<TransactionStatus />);
+
+    await waitFor(() => {
+      expect(view.getByText('Pending')).toBeTruthy();
+    });
+    expect(view.queryByText('Bump Fee')).toBeNull();
+  });
+
+  it('opens mempool.space when an unconfirmed tx cannot be sped up in-app', async () => {
+    mockMempoolAcceleratorEnabled = true;
+    const { Linking } = require('react-native');
+    const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(true);
+
+    const walletMock = unbumpableWalletMock();
     mockStorageState = { ...mockStorageState, wallets: [walletMock] };
     mockWalletSubscribe = walletMock;
 

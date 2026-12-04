@@ -22,6 +22,7 @@ import Animated, { useAnimatedStyle, useSharedValue, withSequence, withTiming } 
 import relativeTime from 'dayjs/plugin/relativeTime';
 import * as BlueElectrum from '../../blue_modules/BlueElectrum';
 import type { ElectrumTransaction } from '../../blue_modules/BlueElectrum';
+import { isMempoolAcceleratorEnabled } from '../../blue_modules/features';
 import { satoshiToLocalCurrency } from '../../blue_modules/currency';
 import triggerHapticFeedback, { HapticFeedbackTypes } from '../../blue_modules/hapticFeedback';
 import { uint8ArrayToHex } from '../../blue_modules/uint8array-extras';
@@ -217,7 +218,10 @@ const TransactionStatus: React.FC = () => {
     };
   }, [hash, hideBalanceInRecentMenu, recentBalanceUnit, recentWalletLabel, transactionId, tx?.value, txMetadata, walletID]);
   const showMempoolSpeedUp =
-    Boolean(tx?.hash) && isRBFBumpFeePossible === ButtonStatus.NotPossible && isCPFPPossible === ButtonStatus.NotPossible;
+    isMempoolAcceleratorEnabled &&
+    Boolean(tx?.hash) &&
+    isRBFBumpFeePossible === ButtonStatus.NotPossible &&
+    isCPFPPossible === ButtonStatus.NotPossible;
   const handleOpenMempoolAccelerator = useCallback(() => {
     if (!tx?.hash) return;
     Linking.openURL(`https://mempool.space/tx/${tx.hash}#accelerate&partnerCode=bluewallet`).catch(e => {

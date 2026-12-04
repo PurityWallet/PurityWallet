@@ -147,4 +147,11 @@
 - Do not adopt upstream's signed "Apple Release" orchestration; keep REQ-019 workflows and apply only upstream tool/action version maintenance to them.
 - Keep the donation entry working wherever upstream reuses the Settings list (including the large-screen drawer).
 - Adapt tests only where upstream fixtures conflict with Purity rules (explicit Coinbase status, valid cached raw transactions, gated wallet-type E2E cases); never skip or disable tests to pass.
-- Upstream features that address the legacy Bitcoin chain (MoonPay "Buy Bitcoin" button, mempool.space accelerator link) arrive unchanged; whether to hide them is a separate product decision.
+- Upstream features that address the legacy Bitcoin chain (MoonPay "Buy Bitcoin" button, mempool.space accelerator link) arrive unchanged in this merge; REQ-021 hides them.
+
+## REQ-021: Hide legacy-chain purchase/accelerator entries and the iOS rate link
+
+- Hide the MoonPay "Buy Bitcoin" button on wallet transaction screens (empty and list placements); it sells legacy-chain Bitcoin, not Purity coins.
+- Hide the mempool.space accelerator entry on the transaction status screen and its menu action; it cannot accelerate Purity transactions. In-app RBF/CPFP actions remain.
+- Hide the About screen rate button on iOS/Mac Catalyst and remove its link to BlueWallet's App Store listing. Keep the Android Play Store rate button.
+- Control the first two with disabled flags in `blue_modules/features.ts`, like the Lightning gate; keep the upstream components and tests.

@@ -40,6 +40,8 @@ The Settings Donate action routes through the existing on-chain wallet selector 
 
 Temporary product availability is controlled by `isLightningUiEnabled`. When disabled, wallet creation and Network settings omit Lightning entry points while Lightning wallet classes, routes, and persisted data remain unchanged.
 
+`isBuyBitcoinEnabled` and `isMempoolAcceleratorEnabled` (both disabled) gate upstream's MoonPay button placement and the mempool.space accelerator button/menu action, which only serve the legacy Bitcoin chain. The About rate button is rendered only on Android with Google services.
+
 ## Public version
 
 Version `1.1.0` is declared in Android `versionName`, each Apple target's `MARKETING_VERSION`, and the root npm package/lockfile metadata. The About screen reads the native app version through `react-native-device-info`.

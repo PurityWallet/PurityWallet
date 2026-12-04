@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Linking, Pressable, StyleSheet, Text } from 'react-native';
 
+import { isBuyBitcoinEnabled } from '../blue_modules/features';
 import loc from '../loc';
 import { Chain } from '../models/bitcoinUnits';
 import { useTheme } from './themes';
@@ -21,6 +22,7 @@ export const BUY_BITCOIN_HIDDEN_COUNTRIES = new Set<string>(['GB']);
 
 /** Where the buy-bitcoin button sits on an on-chain wallet. Lightning wallets and blocked countries get none. */
 export const buyBitcoinButtonVariant = (chain: Chain, transactionCount: number, country: string): BuyBitcoinButtonVariant | null => {
+  if (!isBuyBitcoinEnabled) return null;
   if (chain !== Chain.ONCHAIN) return null;
   if (BUY_BITCOIN_HIDDEN_COUNTRIES.has(country.toUpperCase())) return null;
   return transactionCount > 0 ? 'list' : 'empty';

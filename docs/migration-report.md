@@ -1,5 +1,9 @@
 # Migration report
 
+## Hidden legacy-chain entries and iOS rate link
+
+REQ-021 / TASK-025 disables upstream v8.0.4's MoonPay "Buy Bitcoin" button and mempool.space accelerator entry through two flags in `blue_modules/features.ts`; the upstream components, strings and tests stay in place for re-enabling. The About rate button is limited to Android with Google services, and the iOS branch that opened BlueWallet's App Store listing is removed. No wallet data, storage, network endpoint or identity changes; nothing to migrate.
+
 ## Upstream BlueWallet v8.0.4 integration
 
 REQ-020 / TASK-024 merges upstream tag `v8.0.4` (167 commits; merge base `0de188c`, about 8.0.2) into the 12 local commits. 99 files conflicted: 70 localization files (upstream removed the quick-action privacy keys; new upstream strings carry the PurityWallet name), package/CI/Fastlane metadata, Android and Apple native projects, `BlueElectrum`, Settings, Send, Coin Control, wallet creation, and tests.
@@ -10,7 +14,7 @@ CI keeps the REQ-019 unsigned, master-push/manual release workflows with upstrea
 
 No wallet-data or storage migration is involved; identities, preference namespaces, and serialization are unchanged. Test adaptations: upstream UTXO fixtures state `isCoinbase: false`, the cache-recovery case uses a real raw transaction, mocks expose the spendability API, AsyncStorage mocks return promises, and the gated E2E count is four (three vault-creation cases plus upstream's multisig co-sign case).
 
-Verification: all 124 unit suites pass (1393 tests, 1 pre-existing upstream skip); TypeScript, localization, Fastlane-metadata and ESLint checks pass with the three existing unrelated formatting warnings. Not verified: native Android/iOS/Catalyst builds, Detox E2E, live-Electrum integration tests, and hosted workflows. The three new Apple App IDs and provisioning profiles must exist before signed distribution. MoonPay "Buy Bitcoin" and the mempool.space accelerator link target the legacy Bitcoin chain and are merged unchanged pending a product decision.
+Verification: all 124 unit suites pass (1393 tests, 1 pre-existing upstream skip); TypeScript, localization, Fastlane-metadata and ESLint checks pass with the three existing unrelated formatting warnings. Not verified: native Android/iOS/Catalyst builds, Detox E2E, live-Electrum integration tests, and hosted workflows. The three new Apple App IDs and provisioning profiles must exist before signed distribution. MoonPay "Buy Bitcoin" and the mempool.space accelerator link target the legacy Bitcoin chain; the merge brought them in unchanged and REQ-021 hides them.
 
 ## Unsigned Android and iOS CI builds
 

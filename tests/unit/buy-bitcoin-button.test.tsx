@@ -34,7 +34,24 @@ jest.mock('../../loc', () => ({
 
 const RECEIVE_ADDRESS = 'bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq';
 
+let mockBuyBitcoinEnabled = true;
+jest.mock('../../blue_modules/features', () => ({
+  get isBuyBitcoinEnabled() {
+    return mockBuyBitcoinEnabled;
+  },
+}));
+
 describe('buyBitcoinButtonVariant', () => {
+  afterEach(() => {
+    mockBuyBitcoinEnabled = true;
+  });
+
+  it('hides the button everywhere while buying is disabled', () => {
+    mockBuyBitcoinEnabled = false;
+    expect(buyBitcoinButtonVariant(Chain.ONCHAIN, 0, 'DE')).toBeNull();
+    expect(buyBitcoinButtonVariant(Chain.ONCHAIN, 2, 'DE')).toBeNull();
+  });
+
   it('places a filled button under the empty text for a new on-chain wallet', () => {
     expect(buyBitcoinButtonVariant(Chain.ONCHAIN, 0, 'DE')).toBe('empty');
   });

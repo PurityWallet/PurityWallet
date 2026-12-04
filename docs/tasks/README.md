@@ -24,3 +24,4 @@
 - [TASK-022: Deploy BitcoinPurity payment notifications](TASK-022.md) — REQ-018; prior local TASK-009, including retention disclosures and historical TestFlight verification.
 - [TASK-023: Remove Android and iOS release signing from CI](TASK-023.md) — REQ-019; unsigned build artifacts replace signed releases and TestFlight upload.
 - [TASK-024: Integrate upstream BlueWallet v8.0.4](TASK-024.md) — REQ-020; Purity requirements preserved, new Apple extensions mapped to PurityWallet identifiers.
+- [TASK-025: Hide legacy-chain purchase/accelerator entries and the iOS rate link](TASK-025.md) — REQ-021.

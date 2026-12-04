@@ -153,6 +153,12 @@ CI performs no Apple keychain/provisioning setup, App Store IPA export, or TestF
 
 The app is based on upstream BlueWallet `v8.0.4`. All PurityWallet behavior specified above is unchanged: brand, Purity Electrum/explorer defaults, donation flow, hidden Lightning and wallet-type selection, Coinbase spendability, replay warnings, version `1.1.0`, identities, notifications, and unsigned CI artifacts.
 
-Upstream additions are included as shipped: iOS Share Extension and Quick Look preview/thumbnail extensions (under PurityWallet identifiers and the existing App Group), static home-screen shortcuts replacing quick actions, the Settings list in the large-screen drawer (Donate works there too), Electrum batch-limit recovery, RBF/CPFP verification against forged server data, device-language autodetection, and the MoonPay "Buy Bitcoin" button and mempool.space accelerator link.
+Upstream additions are included as shipped: iOS Share Extension and Quick Look preview/thumbnail extensions (under PurityWallet identifiers and the existing App Group), static home-screen shortcuts replacing quick actions, the Settings list in the large-screen drawer (Donate works there too), Electrum batch-limit recovery, RBF/CPFP verification against forged server data, and device-language autodetection.
 
-The last two target the legacy Bitcoin chain and are not adapted to Purity; hiding them is an open product decision. Distribution of the three new Apple extensions requires registered App IDs and provisioning profiles for the new identifiers.
+Upstream's MoonPay "Buy Bitcoin" button and mempool.space accelerator link are hidden (REQ-021). Distribution of the three new Apple extensions requires registered App IDs and provisioning profiles for the new identifiers.
+
+## Legacy-chain entries and rate link (REQ-021)
+
+Wallet transaction screens show no "Buy Bitcoin" button, in either the empty-wallet or transaction-list placement. The transaction status screen offers only the in-app RBF/CPFP actions; when neither applies, no accelerator button or menu action appears. Both are controlled by disabled flags `isBuyBitcoinEnabled` and `isMempoolAcceleratorEnabled`.
+
+The About screen shows the rate button only on Android devices with Google services, linking to the PurityWallet Play Store listing. iOS and Mac Catalyst show no rate button, and the app contains no link to BlueWallet's App Store listing.

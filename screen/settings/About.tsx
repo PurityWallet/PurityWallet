@@ -51,11 +51,7 @@ const About: React.FC = () => {
 
   const handleOnRatePress = useCallback(async () => {
     try {
-      if (Platform.OS === 'ios') {
-        await Linking.openURL('https://itunes.apple.com/app/bluewallet-bitcoin-wallet/id1376878040');
-      } else {
-        await Linking.openURL('https://play.google.com/store/apps/details?id=org.bitcoinpurity.puritywallet');
-      }
+      await Linking.openURL('https://play.google.com/store/apps/details?id=org.bitcoinpurity.puritywallet');
     } catch (error) {
       console.error('Rate app failed:', errorMessage(error));
     }
@@ -86,7 +82,7 @@ const About: React.FC = () => {
         <Text style={[styles.textBackup, { color: colors.alternativeTextColor }]}>
           {formatStringAddTwoWhiteSpaces(loc.settings.about_backup)}
         </Text>
-        {((Platform.OS === 'android' && hasGmsSync()) || Platform.OS !== 'android') && (
+        {Platform.OS === 'android' && hasGmsSync() && (
           <View style={styles.headerButton}>
             <Button onPress={handleOnRatePress} title={loc.settings.about_review + ' ⭐🙏'} />
           </View>
