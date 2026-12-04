@@ -135,7 +135,7 @@ The public multisig integration fixture validates its current balance against tr
 
 ## Native CI and release-build scope
 
-PRs run lint and unit checks; integration and native E2E tests are not run in CI (REQ-020). Android and iOS release-build workflows run only for pushes to `master` or manual dispatch. Under REQ-019 they produce unsigned artifacts without release-signing credentials. Android SDK setup explicitly installs `platform-tools`, avoiding the removed legacy `tools` default.
+Pushes to every branch except `master` run lint and unit checks; integration and native E2E tests are not run in CI (REQ-020). Android and iOS release-build workflows run only for pushes to `master` or manual dispatch. Under REQ-019 they produce unsigned artifacts without release-signing credentials. Android SDK setup explicitly installs `platform-tools`, avoiding the removed legacy `tools` default.
 
 Android E2E preparation waits for boot broadcasts (at most 120 seconds) and closes stale system dialogs before starting Detox. API 36 and the complete test suite remain enabled. ANR/crash reporting and application dialogs during test execution remain unchanged.
 

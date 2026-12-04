@@ -20,6 +20,12 @@ it('does not run live-network integration tests in CI', () => {
   expect(Object.keys(ci.jobs)).toEqual(['lint', 'unit']);
 });
 
+// Buildkite labels new commits on a PR branch as push events, so a pull_request trigger would only run on PR open/reopen.
+it('runs CI on pushes to every branch except master', () => {
+  const ci = workflows[workflowFiles.indexOf('.github/workflows/ci.yml')];
+  expect(ci.on).toEqual({ push: { 'branches-ignore': ['master'] } });
+});
+
 it('does not modify or wipe the persistent agent host', () => {
   for (const workflow of workflows) {
     expect(JSON.stringify(workflow)).not.toMatch(/sudo rm|docker system prune|apt-get clean|udevadm|\/home\/runner\/work/);
