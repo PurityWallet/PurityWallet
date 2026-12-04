@@ -10,7 +10,8 @@ concurrency:
   group: build-ios-release-${{ github.ref }}
   cancel-in-progress: true
 
-permissions: {}
+permissions:
+  contents: read
 
 jobs:
   build:

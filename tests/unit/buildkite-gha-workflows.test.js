@@ -32,9 +32,10 @@ it('does not depend on a GitHub token, which self-hosted jobs do not receive', (
   }
 });
 
-it.each(workflowFiles)('requests no workflow token in %s', file => {
+// Action metadata (checkout, setup-node, cache) defaults to github.token, so buildkite-gha rejects jobs without permissions.
+it.each(workflowFiles)('requests only a read-only workflow token in %s', file => {
   const workflow = workflows[workflowFiles.indexOf(file)];
-  expect(workflow.permissions).toEqual({});
+  expect(workflow.permissions).toEqual({ contents: 'read' });
   for (const job of Object.values(workflow.jobs)) {
     expect(job.permissions).toBeUndefined();
   }

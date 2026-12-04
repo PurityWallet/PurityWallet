@@ -5,7 +5,8 @@ name: Tests
 
 on: [pull_request]
 
-permissions: {}
+permissions:
+  contents: read
 
 jobs:
   lint:
