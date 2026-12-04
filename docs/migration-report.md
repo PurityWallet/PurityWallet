@@ -1,5 +1,17 @@
 # Migration report
 
+## Upstream BlueWallet v8.0.4 integration
+
+REQ-020 / TASK-024 merges upstream tag `v8.0.4` (167 commits; merge base `0de188c`, about 8.0.2) into the 12 local commits. 99 files conflicted: 70 localization files (upstream removed the quick-action privacy keys; new upstream strings carry the PurityWallet name), package/CI/Fastlane metadata, Android and Apple native projects, `BlueElectrum`, Settings, Send, Coin Control, wallet creation, and tests.
+
+Resolution keeps Purity behavior and takes upstream structure. `BlueElectrum` keeps Coinbase classification and spendability snapshots alongside upstream's single-request batch-limit fallback and `forgetCachedTransactions`. Settings adopts upstream's shared `SettingsContent`; the Donate action is passed in by its host so it works from both the Settings screen and the drawer. Upstream's `SceneDelegate.swift` replaces the local in-file scene delegate and duplicate scene manifest. New Android classes use the `org.bitcoinpurity.puritywallet` package. New Apple targets use `au.com.bitcoininstitute.puritywallet.{ShareExtension,QuickLookPreview,QuickLookThumbnail}`, App Group `group.au.com.bitcoininstitute.puritywallet`, team `C6GG2LAC96`, and version `1.1.0 (2)`; document UTIs, shortcut types/URLs, and URL schemes stay as inherited compatibility identifiers.
+
+CI keeps the REQ-019 unsigned, master-push/manual release workflows with upstream's pinned tool/action versions; upstream's signed "Apple Release" orchestration is not adopted, which leaves the now `workflow_call`-only `build-mac-catalyst.yml` without a caller. Android E2E keeps the REQ-012 boot-dialog handling instead of upstream's persistent error-dialog suppression.
+
+No wallet-data or storage migration is involved; identities, preference namespaces, and serialization are unchanged. Test adaptations: upstream UTXO fixtures state `isCoinbase: false`, the cache-recovery case uses a real raw transaction, mocks expose the spendability API, AsyncStorage mocks return promises, and the gated E2E count is four (three vault-creation cases plus upstream's multisig co-sign case).
+
+Verification: all 124 unit suites pass (1393 tests, 1 pre-existing upstream skip); TypeScript, localization, Fastlane-metadata and ESLint checks pass with the three existing unrelated formatting warnings. Not verified: native Android/iOS/Catalyst builds, Detox E2E, live-Electrum integration tests, and hosted workflows. The three new Apple App IDs and provisioning profiles must exist before signed distribution. MoonPay "Buy Bitcoin" and the mempool.space accelerator link target the legacy Bitcoin chain and are merged unchanged pending a product decision.
+
 ## Unsigned Android and iOS CI builds
 
 REQ-019 / TASK-023 supersedes CI release-signing behavior in REQ-011 / TASK-013. Remove Android keystore/signing steps and Apple keychain/provisioning/export/TestFlight steps from the release workflows. Retain build-number progression and upload explicitly unsigned APK and compressed iOS archive artifacts. Existing identities, wallet data, local/manual signed-release tools, PR validation, and production signing/upgrade requirements remain unchanged. No service deployment or app-store change is performed.

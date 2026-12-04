@@ -141,10 +141,18 @@ Android E2E preparation waits for boot broadcasts (at most 120 seconds) and clos
 
 ## E2E feature compatibility (REQ-013)
 
-Default creation and entropy tests follow the preselected on-chain wallet type. Three vault-creation cases follow the production wallet-type flag; Lightning scan branches follow the Lightning flag. Multisig UR import and Send/Coin Control remain native UI checks. Historical Bitcoin hardware signatures are decoded, combined and cryptographically validated offline, without assuming Bitcoin funds exist on Purity. Production feature flags, endpoints and transaction rules remain unchanged.
+Default creation and entropy tests follow the preselected on-chain wallet type. Three vault-creation cases and, since REQ-020, upstream's multisig co-sign case follow the production wallet-type flag; Lightning scan branches follow the Lightning flag. Multisig UR import and Send/Coin Control remain native UI checks. Historical Bitcoin hardware signatures are decoded, combined and cryptographically validated offline, without assuming Bitcoin funds exist on Purity. Production feature flags, endpoints and transaction rules remain unchanged.
 
 ## Unsigned CI release artifacts (REQ-019)
 
 Android CI builds a Release APK without a keystore or post-build signing and uploads it as `unsigned-apk`. iOS CI archives the Release app for a generic physical iOS device with code signing disabled, then uploads the `.xcarchive` as a compressed `unsigned-ios-archive` artifact. Both preserve the app version and timestamp-based build number.
 
 CI performs no Apple keychain/provisioning setup, App Store IPA export, or TestFlight upload. Unsigned artifacts require appropriate signing for installation/distribution; local/manual signed-release tools remain available. Native PR E2E checks, wallet behavior, identities, and production upgrade-signature requirements remain unchanged.
+
+## Upstream v8.0.4 baseline (REQ-020)
+
+The app is based on upstream BlueWallet `v8.0.4`. All PurityWallet behavior specified above is unchanged: brand, Purity Electrum/explorer defaults, donation flow, hidden Lightning and wallet-type selection, Coinbase spendability, replay warnings, version `1.1.0`, identities, notifications, and unsigned CI artifacts.
+
+Upstream additions are included as shipped: iOS Share Extension and Quick Look preview/thumbnail extensions (under PurityWallet identifiers and the existing App Group), static home-screen shortcuts replacing quick actions, the Settings list in the large-screen drawer (Donate works there too), Electrum batch-limit recovery, RBF/CPFP verification against forged server data, device-language autodetection, and the MoonPay "Buy Bitcoin" button and mempool.space accelerator link.
+
+The last two target the legacy Bitcoin chain and are not adapted to Purity; hiding them is an open product decision. Distribution of the three new Apple extensions requires registered App IDs and provisioning profiles for the new identifiers.

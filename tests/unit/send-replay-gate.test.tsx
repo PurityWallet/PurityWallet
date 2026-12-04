@@ -49,6 +49,7 @@ const mockWallet = {
 const mockStorage = { wallets: [mockWallet], sleep: () => new Promise(() => {}), txMetadata: {}, saveToDisk: jest.fn() };
 
 jest.mock('@react-navigation/native', () => ({
+  ...jest.requireActual('@react-navigation/native'),
   useNavigation: () => mockNavigation,
   useRoute: () => mockRoute,
   useLocale: () => ({ direction: 'ltr' }),
