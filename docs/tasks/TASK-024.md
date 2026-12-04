@@ -8,6 +8,7 @@ Requirement: REQ-020
 
 - Define the Buildkite pipeline Steps in the Buildkite UI (recorded in the migration report): import every `.github/workflows/*.yml` file with the `github-actions` Buildkite plugin on the self-hosted `linux-small` queue and map `ubuntu-*` jobs to `purity-linux` and `macos-*` jobs to `purity-macos`. The repository has no `.buildkite` file.
 - Keep all triggers, including `workflow_dispatch`.
+- Run only lint and unit tests in CI: remove the `ci.yml` integration job and the `e2e-android.yml`/`e2e-ios.yml` workflows, which reach the live Purity network.
 - Declare `permissions: {}` in every workflow so no job requests a workflow token.
 - Remove the ten test-wallet secret references; the tests that need them skip themselves.
 - Remove GitHub-runner disk cleanup and KVM udev steps that would modify persistent agents.
@@ -15,7 +16,7 @@ Requirement: REQ-020
 
 ## Verification
 
-- `tests/unit/buildkite-gha-workflows.test.js` failed before the change and passed afterwards. It checks that no workflow modifies the agent host, needs a GitHub token, requests workflow permissions or references test-wallet secrets, the Catalyst triggers, and that the Catalyst label step parses labels from a stubbed API and fails if the lookup fails.
+- `tests/unit/buildkite-gha-workflows.test.js` failed before the change and passed afterwards. It checks that CI contains only the lint and unit jobs plus the release and Catalyst workflows, that no workflow modifies the agent host, needs a GitHub token, requests workflow permissions or references test-wallet secrets, the Catalyst triggers, and that the Catalyst label step parses labels from a stubbed API and fails if the lookup fails.
 - `tests/unit/unsigned-release-workflows.test.js` still passes; ESLint passes on the new test.
 
 ## Not done
