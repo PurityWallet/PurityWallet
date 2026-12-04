@@ -6,7 +6,7 @@ Requirement: REQ-020
 
 ## Scope
 
-- Define the Buildkite pipeline Steps in the Buildkite UI (recorded in the migration report): import every `.github/workflows/*.yml` file with `buildkite-gha upload` on the self-hosted `linux` queue and map `ubuntu-*` jobs to `linux` and `macos-*` jobs to `macos`. The repository has no `.buildkite` file.
+- Define the Buildkite pipeline Steps in the Buildkite UI (recorded in the migration report): import every `.github/workflows/*.yml` file with `buildkite-gha upload` on the self-hosted `linux-small` queue, using pinned checksum-verified release binaries, and map `ubuntu-*` jobs to `purity-linux` and `macos-*` jobs to `purity-macos`. The repository has no `.buildkite` file.
 - Keep all triggers, including `workflow_dispatch`.
 - Remove GitHub-runner disk cleanup and KVM udev steps that would modify persistent agents.
 - Trigger Mac Catalyst on PR `opened`/`reopened`/`synchronize`, read labels without a GitHub token, and remove the PR comment step.

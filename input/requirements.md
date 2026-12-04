@@ -141,8 +141,9 @@
 
 ## REQ-020: Run GitHub workflows on self-hosted Buildkite agents through GitHub Actions compatibility
 
-- Run every `.github/workflows/*.yml` file on self-hosted Buildkite agents. The Buildkite pipeline's Steps, configured in the Buildkite UI rather than in the repository, import them with `buildkite-gha upload` on the `linux` queue, which selects workflows by the build's GitHub event; the Buildkite pipeline is a regular pipeline triggered by the GitHub webhook.
-- Map `ubuntu-latest` and `ubuntu-24.04` to the `linux` queue and `macos-15` and `macos-26` to the `macos` queue.
+- Run every `.github/workflows/*.yml` file on self-hosted Buildkite agents. The Buildkite pipeline's Steps, configured in the Buildkite UI rather than in the repository, import them with `buildkite-gha upload` on the `linux-small` queue, which selects workflows by the build's GitHub event; the Buildkite pipeline is a regular pipeline triggered by the GitHub webhook.
+- Map `ubuntu-latest` and `ubuntu-24.04` to the `purity-linux` queue and `macos-15` and `macos-26` to the `purity-macos` queue.
+- The import step downloads pinned `buildkite-gha` release binaries for linux/amd64 and darwin/arm64 and verifies them against the release checksums before importing.
 - Keep existing triggers, including `workflow_dispatch`, job steps, artifacts, and the REQ-019 unsigned release behavior.
 - Remove steps written for disposable GitHub-hosted runners that delete host files, prune Docker, clear shared caches, or change host udev/KVM rules. Agent hosts provide disk space and KVM access.
 - Self-hosted jobs receive no GitHub token. The Mac Catalyst workflow reads labels of the public repository's PR through the unauthenticated GitHub API, builds on PR `opened`, `reopened`, and `synchronize` events when the PR has the `mac-dmg` label (`testflight` additionally uploads to TestFlight), and does not post PR comments; the DMG remains a build artifact.

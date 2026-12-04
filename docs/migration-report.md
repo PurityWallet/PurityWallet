@@ -2,28 +2,36 @@
 
 ## GitHub Actions to self-hosted Buildkite agents
 
-REQ-020 / TASK-024 runs the existing `.github/workflows/*.yml` files on self-hosted Buildkite agents. Buildkite's native GitHub Actions pipeline only resolves Buildkite-hosted queues, so the pipeline uses the custom importer: `buildkite-gha upload` on the `linux` queue with every workflow path and `--runner-queue` mappings (`ubuntu-*` to `linux`, `macos-*` to `macos`). The Buildkite pipeline must be a regular pipeline triggered by the GitHub webhook, not a GitHub Actions pipeline. Its Steps are entered directly in the Buildkite UI, and the repository has no `.buildkite` file. Adding, renaming or removing a workflow file, or changing a `runs-on` label, requires updating these Steps:
+REQ-020 / TASK-024 runs the existing `.github/workflows/*.yml` files on self-hosted Buildkite agents. Buildkite's native GitHub Actions pipeline only resolves Buildkite-hosted queues, so the pipeline uses the custom importer: `buildkite-gha upload` on the `linux-small` queue with every workflow path and `--runner-queue` mappings (`ubuntu-*` to `purity-linux`, `macos-*` to `purity-macos`). The import step downloads the pinned v0.138.1 `buildkite-gha` binaries for linux/amd64 (importer) and darwin/arm64 (macOS jobs) and checks them against the release `checksums.txt`. Updating `buildkite-gha` means changing the version in the three URLs. The Buildkite pipeline must be a regular pipeline triggered by the GitHub webhook, not a GitHub Actions pipeline. Its Steps are entered directly in the Buildkite UI, and the repository has no `.buildkite` file. Adding, renaming or removing a workflow file, or changing a `runs-on` label, requires updating these Steps:
 
 ```yaml
 steps:
   - label: ":github: Import GitHub Actions workflows"
     key: gha-import
     agents:
-      queue: linux
-    command: >-
-      buildkite-gha upload
-      --runner-queue ubuntu-latest=linux
-      --runner-queue ubuntu-24.04=linux
-      --runner-queue macos-15=macos
-      --runner-queue macos-26=macos
-      --runtime-distribution darwin/arm64=/opt/buildkite-gha/darwin-arm64/buildkite-gha
-      --
-      .github/workflows/build-ios-release-pullrequest.yml
-      .github/workflows/build-mac-catalyst.yml
-      .github/workflows/build-release-apk.yml
-      .github/workflows/ci.yml
-      .github/workflows/e2e-android.yml
-      .github/workflows/e2e-ios.yml
+      queue: linux-small
+    command: |
+      mkdir -p .buildkite-gha-bin
+      cd .buildkite-gha-bin
+      curl -fsSLO https://github.com/buildkite/buildkite-gha/releases/download/v0.138.1/buildkite-gha_linux_x86_64
+      curl -fsSLO https://github.com/buildkite/buildkite-gha/releases/download/v0.138.1/buildkite-gha_darwin_arm64
+      curl -fsSLO https://github.com/buildkite/buildkite-gha/releases/download/v0.138.1/checksums.txt
+      sha256sum --check --ignore-missing checksums.txt
+      chmod +x buildkite-gha_linux_x86_64 buildkite-gha_darwin_arm64
+      cd ..
+      .buildkite-gha-bin/buildkite-gha_linux_x86_64 upload \
+        --runner-queue ubuntu-latest=purity-linux \
+        --runner-queue ubuntu-24.04=purity-linux \
+        --runner-queue macos-15=purity-macos \
+        --runner-queue macos-26=purity-macos \
+        --runtime-distribution "darwin/arm64=$(pwd)/.buildkite-gha-bin/buildkite-gha_darwin_arm64" \
+        -- \
+        .github/workflows/build-ios-release-pullrequest.yml \
+        .github/workflows/build-mac-catalyst.yml \
+        .github/workflows/build-release-apk.yml \
+        .github/workflows/ci.yml \
+        .github/workflows/e2e-android.yml \
+        .github/workflows/e2e-ios.yml
 ```
 
 Workflow changes: GitHub-runner disk cleanup (host file deletion, `docker system prune`, Gradle/npm cache removal) and the KVM udev step are removed because they would damage persistent agents. Mac Catalyst triggers on PR `opened`/`reopened`/`synchronize`, reads labels through the unauthenticated public GitHub API because self-hosted jobs receive no GitHub token, and no longer posts a PR comment with the DMG link. `workflow_dispatch` is retained in all workflows; its behaviour in Buildkite manual builds is not documented for the custom importer.
@@ -31,8 +39,9 @@ Workflow changes: GitHub-runner disk cleanup (host file deletion, `docker system
 Required outside the repository:
 
 - Run Buildkite agent v3.129 or newer.
-- On `linux` (amd64) agents, install `buildkite-gha` and a darwin/arm64 `buildkite-gha` executable at `/opt/buildkite-gha/darwin-arm64/buildkite-gha`, plus mise, Docker, `/dev/kvm` access, writable `/opt/hostedtoolcache`, and noninteractive sudo.
-- On `macos` (Apple silicon) agents, install Xcode with the iOS simulator runtimes, Homebrew, `curl`/`jq`, and noninteractive sudo. Also provide writable `/Users/runner` paths used by the workflows (`/Users/runner/.ccache`, `/Users/runner/hostedtoolcache`).
+- `linux-small` (amd64) agents need `curl`, `sha256sum` and access to GitHub release downloads.
+- On `purity-linux` (amd64) agents, provide mise, Docker, `/dev/kvm` access, writable `/opt/hostedtoolcache`, and noninteractive sudo.
+- On `purity-macos` (Apple silicon) agents, install Xcode with the iOS simulator runtimes, Homebrew, `curl`/`jq`, and noninteractive sudo. Also provide writable `/Users/runner` paths used by the workflows (`/Users/runner/.ccache`, `/Users/runner/hostedtoolcache`).
 - Create Buildkite secrets with the existing names, allow the pipeline to read them, disable fork-PR builds (persistent agents expose secrets and host state to PR code), and disable GitHub Actions to avoid duplicate runs.
 
 Not verified: `buildkite-gha validate`/`upload` were not run, and no workflow has run on Buildkite. Buildkite documents that persistent self-hosted agents let workflow code read host resources and leave state for later jobs.
