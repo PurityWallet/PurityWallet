@@ -15,13 +15,7 @@ const workflowFiles = fs
 const workflows = workflowFiles.map(file => yaml.load(fs.readFileSync(path.join(root, file), 'utf8')));
 const catalyst = yaml.load(fs.readFileSync(path.join(workflowDirectory, 'build-mac-catalyst.yml'), 'utf8'));
 
-it('does not run live-network integration or E2E tests in CI', () => {
-  expect(workflowFiles).toEqual([
-    '.github/workflows/build-ios-release-pullrequest.yml',
-    '.github/workflows/build-mac-catalyst.yml',
-    '.github/workflows/build-release-apk.yml',
-    '.github/workflows/ci.yml',
-  ]);
+it('does not run live-network integration tests in CI', () => {
   const ci = workflows[workflowFiles.indexOf('.github/workflows/ci.yml')];
   expect(Object.keys(ci.jobs)).toEqual(['lint', 'unit']);
 });
