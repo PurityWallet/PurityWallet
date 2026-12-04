@@ -1,5 +1,47 @@
 # Migration report
 
+## GitHub Actions to self-hosted Buildkite agents
+
+REQ-020 / TASK-024 runs the existing `.github/workflows/*.yml` files on self-hosted Buildkite agents. Buildkite's native GitHub Actions pipeline only resolves Buildkite-hosted queues, so the pipeline imports them with the `github-actions` Buildkite plugin on the `linux-small` queue, listing every workflow path and mapping each `runs-on` label in `runners` (`ubuntu-*` to `purity-linux`, `macos-*` to `purity-macos`). The plugin provides the `buildkite-gha` runtime. An unmapped label falls back to a Buildkite-hosted queue (`ubuntu-24.04` landed on `linux-medium` while it was missing), and a misspelled workflow path is skipped with only a warning. The self-hosted agents run jobs as `buildkite-agent`, as other pipelines on these hosts do, so `experimental-runner-user: false` keeps generated Linux jobs on that user instead of the runtime's root-to-`runner` bootstrap, which fails with "runner user bootstrap must start as root or runner". The Buildkite pipeline must be a regular pipeline triggered by the GitHub webhook, not a GitHub Actions pipeline. Its Steps are entered directly in the Buildkite UI, and the repository has no `.buildkite` file. Adding, renaming or removing a workflow file, or changing a `runs-on` label, requires updating these Steps:
+
+```yaml
+steps:
+  - label: ":github: Import GitHub Actions workflows"
+    key: purity-gha-importer
+    agents:
+      queue: linux-small
+    plugins:
+      - github-actions:
+          workflows:
+            - .github/workflows/ci.yml
+            - .github/workflows/build-ios-release-pullrequest.yml
+            - .github/workflows/build-mac-catalyst.yml
+            - .github/workflows/build-release-apk.yml
+          experimental-runner-user: false
+          runners:
+            - runs-on: ubuntu-latest
+              queue: purity-linux
+            - runs-on: ubuntu-24.04
+              queue: purity-linux
+            - runs-on: macos-15
+              queue: purity-macos
+            - runs-on: macos-26
+              queue: purity-macos
+```
+
+Workflow changes: CI runs only lint and unit tests; `ci.yml` triggers on pushes to every branch except `master` instead of `pull_request`, because Buildkite labels new commits on a PR branch as `push` events and would otherwise run CI only when a PR is opened or reopened. Builds #16 and #17 showed this: pushes to the PR branch were `push` builds and skipped every PR workflow, while only reopening the PR produced a `pull_request` build; the `ci.yml` integration job is removed and the `e2e-android.yml`/`e2e-ios.yml` workflows are left out of the Buildkite import step because they reach the live Purity network. The E2E workflow files stay in the repository for future use; GitHub Actions would still run them on PRs while it remains enabled. GitHub-runner disk cleanup (host file deletion, `docker system prune`, Gradle/npm cache removal) and the KVM udev step are removed because they would damage persistent agents. Every workflow declares `permissions: {}`, so no GitHub token is requested and the pipeline setting "Allow workflow-authorized GitHub access tokens" stays off for this public repository; Buildkite also documents issuing these tokens only to hosted agents. Build #15 showed that `buildkite-gha` rejects a job without permissions while an action input still defaults to `github.token` (`actions/setup-node`), so the workflows pass `token: ''` to `actions/setup-node`, `actions/setup-java` and `ruby/setup-ruby`. `actions/checkout` runs as Buildkite's native adapter and checks out the public repository anonymously. Mac Catalyst triggers on pushes to every branch except `master` for the same reason as CI, finds the branch's open PR into `master` and reads its labels through the unauthenticated public GitHub API because self-hosted jobs receive no GitHub token, and no longer posts a PR comment with the DMG link. `workflow_dispatch` is retained in all workflows; its behaviour in Buildkite manual builds is not documented for the custom importer.
+
+Required outside the repository:
+
+- Run Buildkite agent v3.129 or newer.
+- No imported workflow uses `pull_request` events: CI and Mac Catalyst run from branch push builds, so pull request builds can stay at their defaults.
+- In the pipeline's repository settings, leave "Allow workflow-authorized GitHub access tokens" off.
+- On `purity-linux` (amd64) agents, which run as `buildkite-agent`, provide Docker and `/opt/hostedtoolcache` writable by `buildkite-agent`. Concurrent agents on one host share `/var/lib/buildkite-agent/.gitconfig`; simultaneous checkouts can fail with `could not lock config file`, so run one agent per host or give each agent its own `HOME`.
+- On `purity-macos` (Apple silicon) agents, install Xcode with the iOS simulator runtimes, Homebrew, `curl`/`jq`, and noninteractive sudo. Also provide writable `/Users/runner` paths used by the workflows (`/Users/runner/hostedtoolcache`).
+- The workflows no longer reference the ten test-wallet secrets (`HD_MNEMONIC`, `HD_MNEMONIC_BIP84`, `BIP47_HD_MNEMONIC`, `HD_MNEMONIC_BIP49`, `HD_MNEMONIC_OLD`, `HD_MNEMONIC_BIP49_MANY_TX`, `HD_MNEMONIC_BREAD`, `FAULTY_ZPUB`, `MNEMONICS_COBO` and `MNEMONICS_COLDCARD`): Buildkite fails a job whose referenced secret is missing, and the tests using them skip themselves when unset, so that coverage no longer runs in CI. Create Buildkite secrets with the existing names for the remaining release/signing secrets, allow the pipeline to read them, disable fork-PR builds (persistent agents expose secrets and host state to PR code), and disable GitHub Actions to avoid duplicate runs.
+
+Verified on Buildkite PR builds: the importer compiles and uploads every workflow, and generated jobs reach `purity-linux` and `purity-macos`. Not verified: no generated workflow job has completed on the self-hosted agents yet. Buildkite documents that persistent self-hosted agents let workflow code read host resources and leave state for later jobs.
+
 ## Unsigned Android and iOS CI builds
 
 REQ-019 / TASK-023 supersedes CI release-signing behavior in REQ-011 / TASK-013. Remove Android keystore/signing steps and Apple keychain/provisioning/export/TestFlight steps from the release workflows. Retain build-number progression and upload explicitly unsigned APK and compressed iOS archive artifacts. Existing identities, wallet data, local/manual signed-release tools, PR validation, and production signing/upgrade requirements remain unchanged. No service deployment or app-store change is performed.

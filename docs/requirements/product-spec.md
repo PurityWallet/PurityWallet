@@ -135,13 +135,17 @@ The public multisig integration fixture validates its current balance against tr
 
 ## Native CI and release-build scope
 
-PRs use the existing iOS/Android E2E build workflows and lint/unit/integration checks. Android and iOS release-build workflows run only for pushes to `master` or manual dispatch. Under REQ-019 they produce unsigned artifacts without release-signing credentials. Android SDK setup explicitly installs `platform-tools`, avoiding the removed legacy `tools` default.
+Pushes to every branch except `master` run lint and unit checks; integration and native E2E tests are not run in CI (REQ-020). Android and iOS release-build workflows run only for pushes to `master` or manual dispatch. Under REQ-019 they produce unsigned artifacts without release-signing credentials. Android SDK setup explicitly installs `platform-tools`, avoiding the removed legacy `tools` default.
 
 Android E2E preparation waits for boot broadcasts (at most 120 seconds) and closes stale system dialogs before starting Detox. API 36 and the complete test suite remain enabled. ANR/crash reporting and application dialogs during test execution remain unchanged.
 
 ## E2E feature compatibility (REQ-013)
 
 Default creation and entropy tests follow the preselected on-chain wallet type. Three vault-creation cases follow the production wallet-type flag; Lightning scan branches follow the Lightning flag. Multisig UR import and Send/Coin Control remain native UI checks. Historical Bitcoin hardware signatures are decoded, combined and cryptographically validated offline, without assuming Bitcoin funds exist on Purity. Production feature flags, endpoints and transaction rules remain unchanged.
+
+## Self-hosted Buildkite CI (REQ-020)
+
+All `.github/workflows/*.yml` files run on self-hosted Buildkite agents through Buildkite's GitHub Actions compatibility. The Buildkite pipeline's Steps, configured in the Buildkite UI, run the `github-actions` Buildkite plugin on the `linux-small` queue; it maps `ubuntu-*` jobs to `purity-linux` and `macos-*` jobs to `purity-macos`, and the build's GitHub event selects the applicable workflows. Triggers, steps, artifacts and REQ-019 unsigned release behavior are retained, including `workflow_dispatch`. Steps that cleaned disposable GitHub runners or changed host KVM rules are removed, and every workflow requests no GitHub token (`permissions: {}`, with `token: ''` on setup actions whose input defaults to it). CI runs only lint and unit tests: integration and Detox E2E tests reach the live Purity network and run locally only. CI supplies no test-wallet mnemonics or extended public keys, so the unit, integration and E2E cases that need them skip themselves. The Mac Catalyst workflow runs on pushes to every branch except `master`, looks up the branch's open PR into `master` through the unauthenticated public GitHub API, and builds only when that PR has the `mac-dmg` label (`testflight` additionally uploads to TestFlight); adding a label alone no longer starts a build, and no PR comment is posted.
 
 ## Unsigned CI release artifacts (REQ-019)
 

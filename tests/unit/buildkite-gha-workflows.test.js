@@ -1,0 +1,131 @@
+/* eslint-disable no-template-curly-in-string */
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const { spawnSync } = require('child_process');
+const yaml = require('js-yaml');
+
+const root = path.resolve(__dirname, '../..');
+const workflowDirectory = path.join(root, '.github/workflows');
+const workflowFiles = fs
+  .readdirSync(workflowDirectory)
+  .filter(name => name.endsWith('.yml'))
+  .map(name => `.github/workflows/${name}`)
+  .sort();
+const workflows = workflowFiles.map(file => yaml.load(fs.readFileSync(path.join(root, file), 'utf8')));
+const catalyst = yaml.load(fs.readFileSync(path.join(workflowDirectory, 'build-mac-catalyst.yml'), 'utf8'));
+
+it('does not run live-network integration tests in CI', () => {
+  const ci = workflows[workflowFiles.indexOf('.github/workflows/ci.yml')];
+  expect(Object.keys(ci.jobs)).toEqual(['lint', 'unit']);
+});
+
+// Buildkite labels new commits on a PR branch as push events, so a pull_request trigger would only run on PR open/reopen.
+it('runs CI on pushes to every branch except master', () => {
+  const ci = workflows[workflowFiles.indexOf('.github/workflows/ci.yml')];
+  expect(ci.on).toEqual({ push: { 'branches-ignore': ['master'] } });
+});
+
+it('does not modify or wipe the persistent agent host', () => {
+  for (const workflow of workflows) {
+    expect(JSON.stringify(workflow)).not.toMatch(/sudo rm|docker system prune|apt-get clean|udevadm|\/home\/runner\/work/);
+  }
+});
+
+it('does not depend on a GitHub token, which self-hosted jobs do not receive', () => {
+  for (const workflow of workflows) {
+    expect(JSON.stringify(workflow)).not.toMatch(/github\.token|GITHUB_TOKEN|gh api|gh pr/);
+  }
+});
+
+// buildkite-gha rejects a job with no permissions if an action input still defaults to github.token.
+it.each(workflowFiles)('requests no workflow token in %s', file => {
+  const workflow = workflows[workflowFiles.indexOf(file)];
+  expect(workflow.permissions).toEqual({});
+  for (const job of Object.values(workflow.jobs)) {
+    expect(job.permissions).toBeUndefined();
+    for (const step of job.steps) {
+      if (/^(actions\/setup-node|actions\/setup-java|ruby\/setup-ruby)@/.test(step.uses)) {
+        expect(step.with.token).toBe('');
+      }
+    }
+  }
+});
+
+it('triggers the Catalyst build on pushes to every branch except master', () => {
+  expect(catalyst.on).toEqual({
+    workflow_dispatch: null,
+    push: { 'branches-ignore': ['master'] },
+  });
+  expect(JSON.stringify(catalyst)).not.toMatch(/pull_request/);
+});
+
+describe('Catalyst label check', () => {
+  let directory;
+  beforeEach(() => {
+    directory = fs.mkdtempSync(path.join(os.tmpdir(), 'puritywallet-labels-'));
+    fs.mkdirSync(path.join(directory, 'bin'));
+  });
+  afterEach(() => fs.rmSync(directory, { recursive: true, force: true }));
+
+  it.each([
+    [['bug'], 'false', 'false'],
+    [['mac-dmg'], 'true', 'false'],
+    [['testflight'], 'false', 'false'],
+    [['testflight', 'mac-dmg'], 'true', 'true'],
+    [null, 'false', 'false'],
+  ])("reads labels of the branch's open PR %j", (labels, macDmg, testflight) => {
+    const step = catalyst.jobs.build.steps.find(item => item.id === 'labels');
+    expect(step.if).toBe("github.event_name == 'push'");
+    expect(step.env).toEqual({
+      REPOSITORY: '${{ github.repository }}',
+      OWNER: '${{ github.repository_owner }}',
+      BRANCH: '${{ github.ref_name }}',
+    });
+    const pulls = labels ? [{ labels: labels.map(name => ({ name })) }] : [];
+    fs.writeFileSync(
+      path.join(directory, 'bin/curl'),
+      `#!/bin/bash\nprintf '%s\\n' "$@" > "${directory}/curl-arguments"\necho '${JSON.stringify(pulls)}'\n`,
+      { mode: 0o755 },
+    );
+    const outputs = path.join(directory, 'outputs');
+    const result = spawnSync('bash', ['-e', '-o', 'pipefail', '-c', step.run], {
+      env: {
+        PATH: `${path.join(directory, 'bin')}:${process.env.PATH}`,
+        GITHUB_OUTPUT: outputs,
+        REPOSITORY: 'PurityWallet/PurityWallet',
+        OWNER: 'PurityWallet',
+        BRANCH: 'feature/dmg',
+      },
+      encoding: 'utf8',
+    });
+    expect(result.status).toBe(0);
+    expect(fs.readFileSync(path.join(directory, 'curl-arguments'), 'utf8')).toContain(
+      'https://api.github.com/repos/PurityWallet/PurityWallet/pulls?state=open&base=master&head=PurityWallet:feature/dmg',
+    );
+    const values = Object.fromEntries(
+      fs
+        .readFileSync(outputs, 'utf8')
+        .trim()
+        .split('\n')
+        .map(line => line.split('=')),
+    );
+    expect(values.has_mac_dmg).toBe(macDmg);
+    expect(values.upload_testflight).toBe(testflight);
+  });
+
+  it('fails when the label lookup fails', () => {
+    const step = catalyst.jobs.build.steps.find(item => item.id === 'labels');
+    // Only an explicit `shell: bash` runs with pipefail; the default bash shell would ignore a failed curl.
+    expect(step.shell).toBe('bash');
+    fs.writeFileSync(path.join(directory, 'bin/curl'), '#!/bin/bash\nexit 22\n', { mode: 0o755 });
+    const result = spawnSync('bash', ['-e', '-o', 'pipefail', '-c', step.run], {
+      env: {
+        PATH: `${path.join(directory, 'bin')}:${process.env.PATH}`,
+        GITHUB_OUTPUT: path.join(directory, 'outputs'),
+      },
+      encoding: 'utf8',
+    });
+    expect(result.status).not.toBe(0);
+  });
+});
