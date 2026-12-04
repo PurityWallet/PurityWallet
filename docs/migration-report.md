@@ -2,7 +2,7 @@
 
 ## GitHub Actions to self-hosted Buildkite agents
 
-REQ-020 / TASK-024 runs the existing `.github/workflows/*.yml` files on self-hosted Buildkite agents. Buildkite's native GitHub Actions pipeline only resolves Buildkite-hosted queues, so the pipeline uses the custom importer: `buildkite-gha upload` on the `linux-small` queue with every workflow path and `--runner-queue` mappings (`ubuntu-*` to `purity-linux`, `macos-*` to `purity-macos`). The import step downloads the pinned v0.138.1 `buildkite-gha` binaries for linux/amd64 (importer) and darwin/arm64 (macOS jobs) and checks them against the release `checksums.txt`. Updating `buildkite-gha` means changing the version in the three URLs. The Buildkite pipeline must be a regular pipeline triggered by the GitHub webhook, not a GitHub Actions pipeline. Its Steps are entered directly in the Buildkite UI, and the repository has no `.buildkite` file. Adding, renaming or removing a workflow file, or changing a `runs-on` label, requires updating these Steps:
+REQ-020 / TASK-024 runs the existing `.github/workflows/*.yml` files on self-hosted Buildkite agents. Buildkite's native GitHub Actions pipeline only resolves Buildkite-hosted queues, so the pipeline uses the custom importer: `buildkite-gha upload` on the `linux-small` queue with every workflow path and `--runner-queue` mappings (`ubuntu-*` to `purity-linux`, `macos-*` to `purity-macos`). The import step downloads the pinned v0.138.1 `buildkite-gha` binaries for linux/amd64 (importer) and darwin/arm64 (macOS jobs) and checks them against the release `checksums.txt`. Updating `buildkite-gha` means changing the version in the three URLs. The self-hosted agents run jobs as `buildkite-agent`, as other pipelines on these hosts do, so `--experimental-runner-user=false` keeps generated Linux jobs on that user instead of the runtime's root-to-`runner` bootstrap, which fails with "runner user bootstrap must start as root or runner". The Buildkite pipeline must be a regular pipeline triggered by the GitHub webhook, not a GitHub Actions pipeline. Its Steps are entered directly in the Buildkite UI, and the repository has no `.buildkite` file. Adding, renaming or removing a workflow file, or changing a `runs-on` label, requires updating these Steps:
 
 ```yaml
 steps:
@@ -20,6 +20,7 @@ steps:
       chmod +x buildkite-gha_linux_x86_64 buildkite-gha_darwin_arm64
       cd ..
       .buildkite-gha-bin/buildkite-gha_linux_x86_64 upload \
+        --experimental-runner-user=false \
         --runner-queue ubuntu-latest=purity-linux \
         --runner-queue ubuntu-24.04=purity-linux \
         --runner-queue macos-15=purity-macos \
@@ -40,7 +41,7 @@ Required outside the repository:
 
 - Run Buildkite agent v3.129 or newer.
 - `linux-small` (amd64) agents need `curl`, `sha256sum` and access to GitHub release downloads.
-- On `purity-linux` (amd64) agents, provide mise, Docker, `/dev/kvm` access, writable `/opt/hostedtoolcache`, and noninteractive sudo.
+- On `purity-linux` (amd64) agents, which run as `buildkite-agent`, provide Docker, `/dev/kvm` access, and `/opt/hostedtoolcache` writable by `buildkite-agent`. Concurrent agents on one host share `/var/lib/buildkite-agent/.gitconfig`; simultaneous checkouts can fail with `could not lock config file`, so run one agent per host or give each agent its own `HOME`.
 - On `purity-macos` (Apple silicon) agents, install Xcode with the iOS simulator runtimes, Homebrew, `curl`/`jq`, and noninteractive sudo. Also provide writable `/Users/runner` paths used by the workflows (`/Users/runner/.ccache`, `/Users/runner/hostedtoolcache`).
 - Create Buildkite secrets with the existing names, allow the pipeline to read them, disable fork-PR builds (persistent agents expose secrets and host state to PR code), and disable GitHub Actions to avoid duplicate runs.
 
