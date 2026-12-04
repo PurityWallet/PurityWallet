@@ -2,7 +2,29 @@
 
 ## GitHub Actions to self-hosted Buildkite agents
 
-REQ-020 / TASK-024 runs the existing `.github/workflows/*.yml` files on self-hosted Buildkite agents. Buildkite's native GitHub Actions pipeline only resolves Buildkite-hosted queues, so `.buildkite/pipeline.yml` uses the custom importer: `buildkite-gha upload` on the `linux` queue with every workflow path and `--runner-queue` mappings (`ubuntu-*` to `linux`, `macos-*` to `macos`). The Buildkite pipeline must be a regular pipeline triggered by the GitHub webhook, not a GitHub Actions pipeline.
+REQ-020 / TASK-024 runs the existing `.github/workflows/*.yml` files on self-hosted Buildkite agents. Buildkite's native GitHub Actions pipeline only resolves Buildkite-hosted queues, so the pipeline uses the custom importer: `buildkite-gha upload` on the `linux` queue with every workflow path and `--runner-queue` mappings (`ubuntu-*` to `linux`, `macos-*` to `macos`). The Buildkite pipeline must be a regular pipeline triggered by the GitHub webhook, not a GitHub Actions pipeline. Its Steps are entered directly in the Buildkite UI, and the repository has no `.buildkite` file. Adding, renaming or removing a workflow file, or changing a `runs-on` label, requires updating these Steps:
+
+```yaml
+steps:
+  - label: ":github: Import GitHub Actions workflows"
+    key: gha-import
+    agents:
+      queue: linux
+    command: >-
+      buildkite-gha upload
+      --runner-queue ubuntu-latest=linux
+      --runner-queue ubuntu-24.04=linux
+      --runner-queue macos-15=macos
+      --runner-queue macos-26=macos
+      --runtime-distribution darwin/arm64=/opt/buildkite-gha/darwin-arm64/buildkite-gha
+      --
+      .github/workflows/build-ios-release-pullrequest.yml
+      .github/workflows/build-mac-catalyst.yml
+      .github/workflows/build-release-apk.yml
+      .github/workflows/ci.yml
+      .github/workflows/e2e-android.yml
+      .github/workflows/e2e-ios.yml
+```
 
 Workflow changes: GitHub-runner disk cleanup (host file deletion, `docker system prune`, Gradle/npm cache removal) and the KVM udev step are removed because they would damage persistent agents. Mac Catalyst triggers on PR `opened`/`reopened`/`synchronize`, reads labels through the unauthenticated public GitHub API because self-hosted jobs receive no GitHub token, and no longer posts a PR comment with the DMG link. `workflow_dispatch` is retained in all workflows; its behaviour in Buildkite manual builds is not documented for the custom importer.
 

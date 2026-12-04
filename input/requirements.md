@@ -141,7 +141,7 @@
 
 ## REQ-020: Run GitHub workflows on self-hosted Buildkite agents through GitHub Actions compatibility
 
-- Run every `.github/workflows/*.yml` file on self-hosted Buildkite agents. `.buildkite/pipeline.yml` imports them with `buildkite-gha upload` on the `linux` queue, which selects workflows by the build's GitHub event; the Buildkite pipeline is a regular pipeline triggered by the GitHub webhook.
+- Run every `.github/workflows/*.yml` file on self-hosted Buildkite agents. The Buildkite pipeline's Steps, configured in the Buildkite UI rather than in the repository, import them with `buildkite-gha upload` on the `linux` queue, which selects workflows by the build's GitHub event; the Buildkite pipeline is a regular pipeline triggered by the GitHub webhook.
 - Map `ubuntu-latest` and `ubuntu-24.04` to the `linux` queue and `macos-15` and `macos-26` to the `macos` queue.
 - Keep existing triggers, including `workflow_dispatch`, job steps, artifacts, and the REQ-019 unsigned release behavior.
 - Remove steps written for disposable GitHub-hosted runners that delete host files, prune Docker, clear shared caches, or change host udev/KVM rules. Agent hosts provide disk space and KVM access.

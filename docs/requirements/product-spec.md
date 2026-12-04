@@ -145,7 +145,7 @@ Default creation and entropy tests follow the preselected on-chain wallet type. 
 
 ## Self-hosted Buildkite CI (REQ-020)
 
-All `.github/workflows/*.yml` files run on self-hosted Buildkite agents through Buildkite's GitHub Actions compatibility. `.buildkite/pipeline.yml` runs `buildkite-gha upload` on the `linux` queue; it maps `ubuntu-*` jobs to `linux` and `macos-*` jobs to `macos`, and the build's GitHub event selects the applicable workflows. Triggers, steps, artifacts and REQ-019 unsigned release behavior are retained, including `workflow_dispatch`. Steps that cleaned disposable GitHub runners or changed host KVM rules are removed. The Mac Catalyst workflow runs on PR `opened`/`reopened`/`synchronize` events and builds only when the PR has the `mac-dmg` label (`testflight` additionally uploads to TestFlight); adding a label alone no longer starts a build, and no PR comment is posted.
+All `.github/workflows/*.yml` files run on self-hosted Buildkite agents through Buildkite's GitHub Actions compatibility. The Buildkite pipeline's Steps, configured in the Buildkite UI, run `buildkite-gha upload` on the `linux` queue; it maps `ubuntu-*` jobs to `linux` and `macos-*` jobs to `macos`, and the build's GitHub event selects the applicable workflows. Triggers, steps, artifacts and REQ-019 unsigned release behavior are retained, including `workflow_dispatch`. Steps that cleaned disposable GitHub runners or changed host KVM rules are removed. The Mac Catalyst workflow runs on PR `opened`/`reopened`/`synchronize` events and builds only when the PR has the `mac-dmg` label (`testflight` additionally uploads to TestFlight); adding a label alone no longer starts a build, and no PR comment is posted.
 
 ## Unsigned CI release artifacts (REQ-019)
 

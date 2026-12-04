@@ -14,34 +14,6 @@ const workflowFiles = fs
   .sort();
 const workflows = workflowFiles.map(file => yaml.load(fs.readFileSync(path.join(root, file), 'utf8')));
 const catalyst = yaml.load(fs.readFileSync(path.join(workflowDirectory, 'build-mac-catalyst.yml'), 'utf8'));
-const pipeline = yaml.load(fs.readFileSync(path.join(root, '.buildkite/pipeline.yml'), 'utf8'));
-
-it('imports every workflow onto self-hosted linux and macos queues', () => {
-  expect(pipeline.steps).toHaveLength(1);
-  const [step] = pipeline.steps;
-  expect(step.key).toBe('gha-import');
-  expect(step.agents).toEqual({ queue: 'linux' });
-
-  const args = step.command.trim().split(/\s+/);
-  expect(args.slice(0, 2)).toEqual(['buildkite-gha', 'upload']);
-  const separator = args.indexOf('--');
-  expect(args.slice(separator + 1).sort()).toEqual(workflowFiles);
-
-  const mappings = {};
-  args.forEach((arg, index) => {
-    if (arg === '--runner-queue') {
-      const [label, queue] = args[index + 1].split('=');
-      mappings[label] = queue;
-    }
-  });
-  const labels = new Set(workflows.flatMap(workflow => Object.values(workflow.jobs).map(job => job['runs-on'])));
-  expect(Object.keys(mappings).sort()).toEqual([...labels].sort());
-  for (const label of labels) {
-    expect(mappings[label]).toBe(label.startsWith('macos-') ? 'macos' : 'linux');
-  }
-  expect(args).toContain('--runtime-distribution');
-  expect(args[args.indexOf('--runtime-distribution') + 1]).toMatch(/^darwin\/arm64=\//);
-});
 
 it('does not modify or wipe the persistent agent host', () => {
   for (const workflow of workflows) {
