@@ -138,3 +138,20 @@
 - Build and upload an unsigned iOS device archive with code signing disabled; do not create/import signing keychains, fetch provisioning profiles, export an App Store IPA, or upload to TestFlight in CI.
 - Remove CI dependencies on Android and Apple release-signing credentials. Retain local/manual signed-release tooling and production signing requirements outside these workflows.
 - Label CI artifacts as unsigned. They require appropriate signing before installation or distribution and do not verify a production release or upgrade.
+
+## REQ-020: Integrate upstream BlueWallet v8.0.4
+
+- Merge upstream `BlueWallet/BlueWallet` tag `v8.0.4` (167 commits after merge base `0de188c`) into PurityWallet, taking upstream fixes, dependency/toolchain updates (React Native 0.88, npm 12.2.2) and new features.
+- Preserve every PurityWallet requirement above (REQ-001 to REQ-019): brand, Purity network defaults, donation flow, hidden Lightning/wallet-type UI, Coinbase spendability, replay warnings, version `1.1.0` / Android code 2, Android and Apple identities, BitcoinPurity notifications, and unsigned master/manual-only CI release builds.
+- Give upstream's new Apple targets (Share Extension, Quick Look Preview, Quick Look Thumbnail) PurityWallet identifiers `au.com.bitcoininstitute.puritywallet.{ShareExtension,QuickLookPreview,QuickLookThumbnail}`, the existing App Group, team, and version. Keep inherited compatibility identifiers (URL schemes, document UTIs, shortcut types/URLs) unchanged.
+- Do not adopt upstream's signed "Apple Release" orchestration; keep REQ-019 workflows and apply only upstream tool/action version maintenance to them.
+- Keep the donation entry working wherever upstream reuses the Settings list (including the large-screen drawer).
+- Adapt tests only where upstream fixtures conflict with Purity rules (explicit Coinbase status, valid cached raw transactions, gated wallet-type E2E cases); never skip or disable tests to pass.
+- Upstream features that address the legacy Bitcoin chain (MoonPay "Buy Bitcoin" button, mempool.space accelerator link) arrive unchanged in this merge; REQ-021 hides them.
+
+## REQ-021: Hide legacy-chain purchase/accelerator entries and the iOS rate link
+
+- Hide the MoonPay "Buy Bitcoin" button on wallet transaction screens (empty and list placements); it sells legacy-chain Bitcoin, not Purity coins.
+- Hide the mempool.space accelerator entry on the transaction status screen and its menu action; it cannot accelerate Purity transactions. In-app RBF/CPFP actions remain.
+- Hide the About screen rate button on iOS/Mac Catalyst and remove its link to BlueWallet's App Store listing. Keep the Android Play Store rate button.
+- Control the first two with disabled flags in `blue_modules/features.ts`, like the Lightning gate; keep the upstream components and tests.
