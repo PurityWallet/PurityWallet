@@ -1,6 +1,6 @@
 # TASK-024: Run GitHub workflows on self-hosted Buildkite agents
 
-Status: Complete (source and local validation; Buildkite import verified, workflow jobs not yet passing on self-hosted agents)
+Status: Complete (source and local validation; CI lint and unit pass on `purity-linux`, Mac Catalyst not yet verified on `purity-macos`)
 
 Requirement: REQ-020
 
@@ -14,14 +14,15 @@ Requirement: REQ-020
 - Remove the ten test-wallet secret references; the tests that need them skip themselves.
 - Remove GitHub-runner disk cleanup and KVM udev steps that would modify persistent agents.
 - Trigger Mac Catalyst on pushes to every branch except `master`, read the labels of the branch's open PR without a GitHub token, and remove the PR comment step.
+- Remove the Mac Catalyst signing, TestFlight and App Store Connect steps and the iOS Bugsnag upload, so no workflow references a secret.
 
 ## Verification
 
-- `tests/unit/buildkite-gha-workflows.test.js` failed before the change and passed afterwards. It checks that `ci.yml` runs on pushes to non-`master` branches and contains only the lint and unit jobs, that no workflow modifies the agent host, calls the GitHub API with `github.token`, requests workflow permissions or leaves a setup action's `token` input at its `github.token` default, the Catalyst triggers, and that the Catalyst label step parses labels from a stubbed API and fails if the lookup fails.
+- `tests/unit/buildkite-gha-workflows.test.js` failed before the change and passed afterwards. It checks that `ci.yml` runs on pushes to non-`master` branches and contains only the lint and unit jobs, that no workflow modifies the agent host, calls the GitHub API with `github.token`, requests workflow permissions or leaves a setup action's `token` input at its `github.token` default, references secrets or Catalyst signing/TestFlight steps, the Catalyst triggers, and that the Catalyst label step parses labels from a stubbed API and fails if the lookup fails.
 - `tests/unit/unsigned-release-workflows.test.js` still passes; ESLint passes on the new test.
 
 ## Not done
 
-- Buildkite PR builds imported every workflow and scheduled jobs on the self-hosted queues, but no generated workflow job has completed there yet.
+- Build #19 passed lint and unit on `purity-linux`; no Mac Catalyst build has completed on `purity-macos` yet.
 - The UI Steps are not checked by tests; workflow or `runs-on` changes must be mirrored there manually.
-- Agent installation, Buildkite secrets, fork-PR policy and disabling GitHub Actions are settings outside the repository; see the migration report.
+- Agent installation, fork-PR policy and disabling GitHub Actions are settings outside the repository; see the migration report.

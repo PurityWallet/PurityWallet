@@ -26,6 +26,17 @@ it('runs CI on pushes to every branch except master', () => {
   expect(ci.on).toEqual({ push: { 'branches-ignore': ['master'] } });
 });
 
+// buildkite-gha resolves every referenced secret before a job starts and fails if one is missing.
+it('references no secrets', () => {
+  for (const workflow of workflows) {
+    expect(JSON.stringify(workflow)).not.toMatch(/secrets\./);
+  }
+});
+
+it('builds Catalyst unsigned without TestFlight upload', () => {
+  expect(JSON.stringify(catalyst)).not.toMatch(/testflight|keychain/i);
+});
+
 it('does not modify or wipe the persistent agent host', () => {
   for (const workflow of workflows) {
     expect(JSON.stringify(workflow)).not.toMatch(/sudo rm|docker system prune|apt-get clean|udevadm|\/home\/runner\/work/);
@@ -69,12 +80,11 @@ describe('Catalyst label check', () => {
   afterEach(() => fs.rmSync(directory, { recursive: true, force: true }));
 
   it.each([
-    [['bug'], 'false', 'false'],
-    [['mac-dmg'], 'true', 'false'],
-    [['testflight'], 'false', 'false'],
-    [['testflight', 'mac-dmg'], 'true', 'true'],
-    [null, 'false', 'false'],
-  ])("reads labels of the branch's open PR %j", (labels, macDmg, testflight) => {
+    [['bug'], 'false'],
+    [['mac-dmg'], 'true'],
+    [['bug', 'mac-dmg'], 'true'],
+    [null, 'false'],
+  ])("reads labels of the branch's open PR %j", (labels, macDmg) => {
     const step = catalyst.jobs.build.steps.find(item => item.id === 'labels');
     expect(step.if).toBe("github.event_name == 'push'");
     expect(step.env).toEqual({
@@ -111,7 +121,6 @@ describe('Catalyst label check', () => {
         .map(line => line.split('=')),
     );
     expect(values.has_mac_dmg).toBe(macDmg);
-    expect(values.upload_testflight).toBe(testflight);
   });
 
   it('fails when the label lookup fails', () => {
