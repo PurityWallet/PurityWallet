@@ -40,6 +40,12 @@ it('uses the agent-selected Xcode without sudo', () => {
   }
 });
 
+// CocoaPods and fastlane fail without a UTF-8 locale, which the self-hosted Mac agent does not set.
+it.each(['build-mac-catalyst.yml', 'build-ios-release-pullrequest.yml'])('sets a UTF-8 locale in %s', file => {
+  const workflow = workflows[workflowFiles.indexOf(`.github/workflows/${file}`)];
+  expect(workflow.env).toEqual({ LANG: 'en_US.UTF-8', LC_ALL: 'en_US.UTF-8' });
+});
+
 it('builds Catalyst unsigned without TestFlight upload', () => {
   expect(JSON.stringify(catalyst)).not.toMatch(/testflight|keychain/i);
 });
