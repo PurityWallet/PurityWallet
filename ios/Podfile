@@ -54,6 +54,14 @@ post_install do |installer|
       config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = minimum_ios_target.to_s
     end
   end
+  # The TSBackgroundFetch xcframework has no Mac Catalyst slice, so Mac Catalyst builds leave background fetch out:
+  # the pods are dependencies for iOS only, and the app's Mac Catalyst (macosx SDK) link flags drop them below.
+  catalyst_excluded_pods = ['RNBackgroundFetch', 'TSBackgroundFetch']
+  installer.pods_project.targets.each do |target|
+    target.dependencies.each do |dependency|
+      dependency.platform_filter = 'ios' if catalyst_excluded_pods.include?(dependency.name)
+    end
+  end
   # Fix RCTDeprecation module map error with Xcode 16+/26+ (required for react-native-notifications).
   # The bridging header imports RCTBridgeModule.h which does
   # #import <RCTDeprecation/RCTDeprecation.h>. With -fmodules, Clang treats this
@@ -69,6 +77,11 @@ post_install do |installer|
       # Order matters: match -Xcc variant first to avoid leaving a dangling -Xcc
       content.gsub!('-Xcc -fmodule-map-file="${PODS_ROOT}/Headers/Public/RCTDeprecation/RCTDeprecation.modulemap" ', '')
       content.gsub!('-fmodule-map-file="${PODS_ROOT}/Headers/Public/RCTDeprecation/RCTDeprecation.modulemap" ', '')
+      catalyst_ldflags = content[/^OTHER_LDFLAGS = .*$/].sub('OTHER_LDFLAGS', 'OTHER_LDFLAGS[sdk=macosx*]')
+      catalyst_excluded_pods.each do |pod|
+        catalyst_ldflags = catalyst_ldflags.sub(" -l\"#{pod}\"", '').sub(" -framework \"#{pod}\"", '')
+      end
+      content << "#{catalyst_ldflags}\n"
       File.write(xcconfig_path, content)
     end
   end

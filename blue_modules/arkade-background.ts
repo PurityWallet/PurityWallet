@@ -11,8 +11,6 @@
 // State here is in-process: it survives configure→fetch→fetch ticks within a
 // single JS runtime but is gone after process kill. Realm remains the
 // durable source of truth for swap status and notification suppression.
-import BackgroundFetch from 'react-native-background-fetch';
-
 import {
   BoltzSwapProvider,
   isChainFinalStatus,
@@ -33,6 +31,7 @@ import {
   type ArkSwapNotificationAction,
 } from './arkade-adapters/realm/notificationSuppressionRepository';
 import { notifyArkSwapActionable, resolveActionableAction } from './arkade-notifications';
+import BackgroundFetch from './background-fetch';
 
 const BlueApp = BlueAppClass.getInstance();
 
@@ -272,7 +271,7 @@ async function processWallet(wallet: LightningArkWallet): Promise<void> {
 
 export async function runArkBackgroundTask(taskId: string): Promise<void> {
   if (running) {
-    BackgroundFetch.finish(taskId);
+    BackgroundFetch?.finish(taskId);
     return;
   }
 
@@ -302,7 +301,7 @@ export async function runArkBackgroundTask(taskId: string): Promise<void> {
     runDeadline = null;
     cancelRequested = false;
     running = false;
-    BackgroundFetch.finish(taskId);
+    BackgroundFetch?.finish(taskId);
   }
 }
 
@@ -310,17 +309,19 @@ export function onArkBackgroundTaskTimeout(taskId: string): void {
   cancelRequested = true;
   state.lastError = 'timeout';
   state.lastRunFinishedAt = Date.now();
-  BackgroundFetch.finish(taskId);
+  BackgroundFetch?.finish(taskId);
 }
 
 function availabilityFromStatus(status: number): ArkTaskState['availability'] {
-  if (status === BackgroundFetch.STATUS_AVAILABLE) return 'available';
-  if (status === BackgroundFetch.STATUS_DENIED) return 'denied';
-  if (status === BackgroundFetch.STATUS_RESTRICTED) return 'restricted';
+  if (status === BackgroundFetch?.STATUS_AVAILABLE) return 'available';
+  if (status === BackgroundFetch?.STATUS_DENIED) return 'denied';
+  if (status === BackgroundFetch?.STATUS_RESTRICTED) return 'restricted';
   return 'unknown';
 }
 
 export async function registerArkBackgroundTask(): Promise<void> {
+  if (!BackgroundFetch) return;
+
   if (configured) {
     await BackgroundFetch.start();
     state.lastRegisteredAt = Date.now();
@@ -352,7 +353,7 @@ export async function registerArkBackgroundTask(): Promise<void> {
 export async function stopArkBackgroundTask(): Promise<void> {
   cancelRequested = true;
   try {
-    await BackgroundFetch.stop();
+    await BackgroundFetch?.stop();
   } catch (e: any) {
     recordError(`stop: ${e?.message ?? e}`);
   }
