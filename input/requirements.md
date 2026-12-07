@@ -152,4 +152,5 @@
 - No imported workflow references a secret, because `buildkite-gha` resolves every referenced secret before a job starts and fails the job if one is missing: the Mac Catalyst workflow builds an unsigned DMG without the keychain, signing, App Store Connect or TestFlight steps (the `testflight` label no longer has an effect), and the unsigned iOS release workflow no longer uploads Bugsnag sourcemaps.
 - The Mac Catalyst and unsigned iOS release workflows no longer run `maxim-lobanov/setup-xcode`, which switches Xcode with `sudo` and hung on a password prompt on the self-hosted Mac agent (build #21); they use the Xcode the agent has selected with `xcode-select`.
 - The Mac Catalyst and unsigned iOS release workflows set `LANG` and `LC_ALL` to `en_US.UTF-8`, because CocoaPods and fastlane fail without a UTF-8 locale and the self-hosted Mac agent sets none (build #22).
+- CI runs unit tests with `--testTimeout=30000`, because first component renders took over Jest's 5 s default on the slowest `purity-linux` agent (builds #18 and #23).
 - Agent installation, fork-PR policy, and disabling GitHub Actions are configured outside the repository.

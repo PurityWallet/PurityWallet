@@ -50,6 +50,12 @@ it('builds Catalyst unsigned without TestFlight upload', () => {
   expect(JSON.stringify(catalyst)).not.toMatch(/testflight|keychain/i);
 });
 
+// The slowest purity-linux agents take over 5 s for a first component render.
+it('runs unit tests with a longer timeout in CI', () => {
+  const ci = workflows[workflowFiles.indexOf('.github/workflows/ci.yml')];
+  expect(ci.jobs.unit.steps.map(step => step.run).filter(Boolean)).toContain('npm run unit -- --testTimeout=30000');
+});
+
 it('does not modify or wipe the persistent agent host', () => {
   for (const workflow of workflows) {
     expect(JSON.stringify(workflow)).not.toMatch(/sudo rm|docker system prune|apt-get clean|udevadm|\/home\/runner\/work/);
