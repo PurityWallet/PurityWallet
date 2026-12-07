@@ -66,10 +66,6 @@ jobs:
           node-version: 24
           cache: 'npm'
 
-      - uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90 # v1.7.0
-        with:
-          xcode-version: latest
-
       - name: Setup Xcode Path
         run: |
           echo -e "\033[1;34m==================== XCODE SETUP DEBUG ====================\033[0m"

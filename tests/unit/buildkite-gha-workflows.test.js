@@ -33,6 +33,13 @@ it('references no secrets', () => {
   }
 });
 
+// setup-xcode switches Xcode with sudo, which prompts for a password on the self-hosted Mac agent.
+it('uses the agent-selected Xcode without sudo', () => {
+  for (const workflow of workflows) {
+    expect(JSON.stringify(workflow)).not.toMatch(/setup-xcode/);
+  }
+});
+
 it('builds Catalyst unsigned without TestFlight upload', () => {
   expect(JSON.stringify(catalyst)).not.toMatch(/testflight|keychain/i);
 });

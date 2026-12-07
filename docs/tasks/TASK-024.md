@@ -15,10 +15,11 @@ Requirement: REQ-020
 - Remove GitHub-runner disk cleanup and KVM udev steps that would modify persistent agents.
 - Trigger Mac Catalyst on pushes to every branch except `master`, read the labels of the branch's open PR without a GitHub token, and remove the PR comment step.
 - Remove the Mac Catalyst signing, TestFlight and App Store Connect steps and the iOS Bugsnag upload, so no workflow references a secret.
+- Remove `setup-xcode` from the Mac Catalyst and iOS release workflows, because it needs sudo on the Mac agent.
 
 ## Verification
 
-- `tests/unit/buildkite-gha-workflows.test.js` failed before the change and passed afterwards. It checks that `ci.yml` runs on pushes to non-`master` branches and contains only the lint and unit jobs, that no workflow modifies the agent host, calls the GitHub API with `github.token`, requests workflow permissions or leaves a setup action's `token` input at its `github.token` default, references secrets or Catalyst signing/TestFlight steps, the Catalyst triggers, and that the Catalyst label step parses labels from a stubbed API and fails if the lookup fails.
+- `tests/unit/buildkite-gha-workflows.test.js` failed before the change and passed afterwards. It checks that `ci.yml` runs on pushes to non-`master` branches and contains only the lint and unit jobs, that no workflow modifies the agent host, calls the GitHub API with `github.token`, requests workflow permissions or leaves a setup action's `token` input at its `github.token` default, references secrets, `setup-xcode` or Catalyst signing/TestFlight steps, the Catalyst triggers, and that the Catalyst label step parses labels from a stubbed API and fails if the lookup fails.
 - `tests/unit/unsigned-release-workflows.test.js` still passes; ESLint passes on the new test.
 
 ## Not done
