@@ -44,18 +44,22 @@ post_install do |installer|
     :ccache_enabled => ENV['USE_CCACHE'] == '1',
   )
   minimum_ios_target = Gem::Version.new(min_ios_version_supported)
-  # Xcode 27 rejects macOS deployment targets below 12.0, which fails the Mac Catalyst archive.
-  minimum_macos_target = Gem::Version.new('12.0')
   installer.pods_project.targets.each do |target|
     target.build_configurations.each do |config|
       deployment_target = config.build_settings['IPHONEOS_DEPLOYMENT_TARGET']
       if deployment_target && Gem::Version.new(deployment_target) < minimum_ios_target
         config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = minimum_ios_target.to_s
       end
-      macos_target = config.build_settings['MACOSX_DEPLOYMENT_TARGET']
-      if macos_target && Gem::Version.new(macos_target) < minimum_macos_target
-        config.build_settings['MACOSX_DEPLOYMENT_TARGET'] = minimum_macos_target.to_s
-      end
+    end
+  end
+  # Xcode 27 rejects macOS deployment targets below 12.0, which fails the Mac Catalyst archive.
+  # Pods targets inherit the value from the Pods project, so both levels are raised.
+  minimum_macos_target = Gem::Version.new('12.0')
+  pods_configs = installer.pods_project.build_configurations + installer.pods_project.targets.flat_map(&:build_configurations)
+  pods_configs.each do |config|
+    macos_target = config.build_settings['MACOSX_DEPLOYMENT_TARGET']
+    if macos_target && Gem::Version.new(macos_target) < minimum_macos_target
+      config.build_settings['MACOSX_DEPLOYMENT_TARGET'] = minimum_macos_target.to_s
     end
   end
   # Fix RCTDeprecation module map error with Xcode 16+/26+ (required for react-native-notifications).
