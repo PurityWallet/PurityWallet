@@ -149,7 +149,7 @@ All `.github/workflows/*.yml` files run on self-hosted Buildkite agents through 
 
 ## Mac Catalyst without background fetch (REQ-021)
 
-The `TSBackgroundFetch` xcframework has no Mac Catalyst slice, so Mac Catalyst builds do not include background fetch. `ios/Podfile` builds the `RNBackgroundFetch` and `TSBackgroundFetch` pods only for iOS and drops them from the app's Mac Catalyst link flags. On Mac Catalyst the app does not load `react-native-background-fetch`, and Ark background swap monitoring is not registered; Ark swaps are still handled in the foreground. iOS and Android keep background fetch unchanged.
+The `TSBackgroundFetch` xcframework has no Mac Catalyst slice, so Mac Catalyst builds do not include background fetch. `ios/Podfile` compiles the `RNBackgroundFetch` native module only for iOS and drops `RNBackgroundFetch` and `TSBackgroundFetch` from the app's Mac Catalyst link flags. On Mac Catalyst the app does not load `react-native-background-fetch`, and Ark background swap monitoring is not registered; Ark swaps are still handled in the foreground. iOS and Android keep background fetch unchanged.
 
 ## Unsigned CI release artifacts (REQ-019)
 

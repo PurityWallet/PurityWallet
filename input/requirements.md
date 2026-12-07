@@ -159,6 +159,6 @@
 ## REQ-021: Build Mac Catalyst without background fetch
 
 - The `TSBackgroundFetch` 4.1.1 pod required by `react-native-background-fetch` 4.4.2 ships an xcframework with only `ios-arm64` and `ios-arm64_x86_64-simulator` slices, so the Mac Catalyst archive fails at `TSBackgroundFetch/TSBackgroundFetch.h` (REQ-020, build #28).
-- Mac Catalyst builds leave background fetch out: `ios/Podfile` makes the `RNBackgroundFetch` and `TSBackgroundFetch` pods iOS-only dependencies and removes them from the app's Mac Catalyst (`macosx` SDK) link flags.
+- Mac Catalyst builds leave background fetch out: `ios/Podfile` excludes `RNBackgroundFetch.mm` from `macosx` SDK (Mac Catalyst) compilation and removes `RNBackgroundFetch` and `TSBackgroundFetch` from the app's Mac Catalyst link flags.
 - On Mac Catalyst the app does not load `react-native-background-fetch`; Ark background swap monitoring registration, run completion, timeout and stop calls become no-ops. Ark swaps are still handled in the foreground. Background fetch on macOS is not required.
 - iOS device and simulator builds, and Android, keep background fetch unchanged.

@@ -28,8 +28,7 @@ def min_ios_version_supported = '15.1'
 def react_native_post_install(*) = nil
 def post_install(&block) = (@post_install = block)
 Config = Struct.new(:build_settings)
-Dependency = Struct.new(:name, :platform_filter)
-Target = Struct.new(:build_configurations, :dependencies)
+Target = Struct.new(:name, :build_configurations)
 Project = Struct.new(:targets, :build_configurations)
 AggregateTarget = Struct.new(:xcconfigs) do
   def xcconfig_path(*) = ${JSON.stringify(xcconfigPath)}
@@ -39,17 +38,12 @@ instance_eval(File.read(${JSON.stringify(podfile)}), ${JSON.stringify(podfile)})
 input = JSON.parse(ARGV[0])
 project = Config.new(input['projectSettings'])
 targets = input['targets'].map do |target|
-  Target.new(
-    target.fetch('configs', []).map { |settings| Config.new(settings) },
-    target.fetch('dependencies', []).map { |name| Dependency.new(name) },
-  )
+  Target.new(target['name'], target['configs'].map { |settings| Config.new(settings) })
 end
 @post_install.call(Installer.new(Project.new(targets, [project]), [AggregateTarget.new({ 'Release' => nil })]))
 puts JSON.generate(
   projectSettings: project.build_settings,
-  targets: targets.map do |target|
-    { configs: target.build_configurations.map(&:build_settings), dependencies: target.dependencies.map(&:to_h) }
-  end,
+  targets: targets.map { |target| target.build_configurations.map(&:build_settings) },
 )
 `,
   );
@@ -67,6 +61,7 @@ it('raises Pods project and target iOS deployment targets to the app target', ()
     projectSettings: { IPHONEOS_DEPLOYMENT_TARGET: '15.1' },
     targets: [
       {
+        name: 'RNCAsyncStorage',
         configs: [
           { IPHONEOS_DEPLOYMENT_TARGET: '9.0' },
           { IPHONEOS_DEPLOYMENT_TARGET: '15.1' },
@@ -77,7 +72,7 @@ it('raises Pods project and target iOS deployment targets to the app target', ()
     ],
   });
   expect(projectSettings).toEqual({ IPHONEOS_DEPLOYMENT_TARGET: '15.6' });
-  expect(targets[0].configs).toEqual([
+  expect(targets[0]).toEqual([
     { IPHONEOS_DEPLOYMENT_TARGET: '15.6' },
     { IPHONEOS_DEPLOYMENT_TARGET: '15.6' },
     { IPHONEOS_DEPLOYMENT_TARGET: '16.0' },
@@ -86,21 +81,23 @@ it('raises Pods project and target iOS deployment targets to the app target', ()
 });
 
 // The TSBackgroundFetch xcframework has no Mac Catalyst slice, so Mac Catalyst builds leave background fetch out.
-it('builds and links the background fetch pods for iOS only', () => {
+it('compiles and links background fetch for iOS only', () => {
   const { targets, xcconfig } = runPostInstall({
-    targets: [{ dependencies: ['RNBackgroundFetch', 'RNCAsyncStorage', 'TSBackgroundFetch'] }, { dependencies: ['TSBackgroundFetch'] }],
+    targets: [
+      { name: 'RNBackgroundFetch', configs: [{}, {}] },
+      { name: 'RNCAsyncStorage', configs: [{}] },
+    ],
     xcconfig:
       'GCC_PREPROCESSOR_DEFINITIONS = $(inherited) COCOAPODS=1\n' +
       'OTHER_LDFLAGS = $(inherited) -ObjC -l"BVLinearGradient" -l"RNBackgroundFetch" -l"RNCAsyncStorage" -framework "Foundation" -framework "TSBackgroundFetch" -framework "UIKit"\n' +
       'USE_HERMES = true\n',
   });
-  expect(targets.map(target => target.dependencies)).toEqual([
+  expect(targets).toEqual([
     [
-      { name: 'RNBackgroundFetch', platform_filter: 'ios' },
-      { name: 'RNCAsyncStorage', platform_filter: null },
-      { name: 'TSBackgroundFetch', platform_filter: 'ios' },
+      { 'EXCLUDED_SOURCE_FILE_NAMES[sdk=macosx*]': 'RNBackgroundFetch.mm' },
+      { 'EXCLUDED_SOURCE_FILE_NAMES[sdk=macosx*]': 'RNBackgroundFetch.mm' },
     ],
-    [{ name: 'TSBackgroundFetch', platform_filter: 'ios' }],
+    [{}],
   ]);
   expect(xcconfig).toBe(
     'GCC_PREPROCESSOR_DEFINITIONS = $(inherited) COCOAPODS=1\n' +
