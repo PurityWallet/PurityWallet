@@ -18,7 +18,7 @@ Requirement: REQ-020
 - Remove the Mac Catalyst signing, TestFlight and App Store Connect steps and the iOS Bugsnag upload, so no workflow references a secret.
 - Remove `setup-xcode` from the Mac Catalyst and iOS release workflows, because it needs sudo on the Mac agent.
 - Set a UTF-8 locale in the Mac Catalyst and iOS release workflows, because CocoaPods fails without one on the Mac agent.
-- Set Pods' macOS deployment targets that are unset or below 12.0 to 12.0 in `ios/Podfile`, because Xcode 27 rejects lower ones and uses 10.15 when none is set.
+- Raise Pods' iOS deployment targets below the app's 15.6 to 15.6 in `ios/Podfile`: Xcode's Mac Catalyst version map has no iOS 15.1 entry and falls back to macOS 10.15, which Xcode 27 rejects.
 
 ## Verification
 

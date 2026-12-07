@@ -42,18 +42,21 @@ puts JSON.generate([project, *configs].map(&:build_settings))
   return JSON.parse(result.stdout);
 };
 
-// Xcode 27 rejects Pods whose macOS deployment target is below 12.0, and falls back to 10.15 when none is set.
-it('sets Pods project and target macOS deployment targets to at least 12.0', () => {
+// Xcode derives the Mac Catalyst target from the iOS one through the SDK's version map, which has no 15.1 entry
+// and falls back to macOS 10.15; Xcode 27 rejects that, so Pods use the app's iOS 15.6 (macOS 12.5).
+it('raises Pods project and target iOS deployment targets to the app target', () => {
   expect(
-    runPostInstall({}, [
-      { MACOSX_DEPLOYMENT_TARGET: '10.15', IPHONEOS_DEPLOYMENT_TARGET: '15.1' },
-      { MACOSX_DEPLOYMENT_TARGET: '13.0' },
+    runPostInstall({ IPHONEOS_DEPLOYMENT_TARGET: '15.1' }, [
+      { IPHONEOS_DEPLOYMENT_TARGET: '9.0' },
       { IPHONEOS_DEPLOYMENT_TARGET: '15.1' },
+      { IPHONEOS_DEPLOYMENT_TARGET: '16.0' },
+      {},
     ]),
   ).toEqual([
-    { MACOSX_DEPLOYMENT_TARGET: '12.0' },
-    { MACOSX_DEPLOYMENT_TARGET: '12.0', IPHONEOS_DEPLOYMENT_TARGET: '15.1' },
-    { MACOSX_DEPLOYMENT_TARGET: '13.0' },
-    { IPHONEOS_DEPLOYMENT_TARGET: '15.1', MACOSX_DEPLOYMENT_TARGET: '12.0' },
+    { IPHONEOS_DEPLOYMENT_TARGET: '15.6' },
+    { IPHONEOS_DEPLOYMENT_TARGET: '15.6' },
+    { IPHONEOS_DEPLOYMENT_TARGET: '15.6' },
+    { IPHONEOS_DEPLOYMENT_TARGET: '16.0' },
+    {},
   ]);
 });
