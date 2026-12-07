@@ -42,10 +42,10 @@ puts JSON.generate([project, *configs].map(&:build_settings))
   return JSON.parse(result.stdout);
 };
 
-// Xcode 27 rejects Pods whose macOS deployment target is below 12.0, which fails the Mac Catalyst archive.
-it('raises Pods project and target macOS deployment targets below 12.0', () => {
+// Xcode 27 rejects Pods whose macOS deployment target is below 12.0, and falls back to 10.15 when none is set.
+it('sets Pods project and target macOS deployment targets to at least 12.0', () => {
   expect(
-    runPostInstall({ MACOSX_DEPLOYMENT_TARGET: '10.15' }, [
+    runPostInstall({}, [
       { MACOSX_DEPLOYMENT_TARGET: '10.15', IPHONEOS_DEPLOYMENT_TARGET: '15.1' },
       { MACOSX_DEPLOYMENT_TARGET: '13.0' },
       { IPHONEOS_DEPLOYMENT_TARGET: '15.1' },
@@ -54,6 +54,6 @@ it('raises Pods project and target macOS deployment targets below 12.0', () => {
     { MACOSX_DEPLOYMENT_TARGET: '12.0' },
     { MACOSX_DEPLOYMENT_TARGET: '12.0', IPHONEOS_DEPLOYMENT_TARGET: '15.1' },
     { MACOSX_DEPLOYMENT_TARGET: '13.0' },
-    { IPHONEOS_DEPLOYMENT_TARGET: '15.1' },
+    { IPHONEOS_DEPLOYMENT_TARGET: '15.1', MACOSX_DEPLOYMENT_TARGET: '12.0' },
   ]);
 });

@@ -153,5 +153,5 @@
 - The Mac Catalyst and unsigned iOS release workflows no longer run `maxim-lobanov/setup-xcode`, which switches Xcode with `sudo` and hung on a password prompt on the self-hosted Mac agent (build #21); they use the Xcode the agent has selected with `xcode-select`.
 - The Mac Catalyst and unsigned iOS release workflows set `LANG` and `LC_ALL` to `en_US.UTF-8`, because CocoaPods and fastlane fail without a UTF-8 locale and the self-hosted Mac agent sets none (build #22).
 - CI runs unit tests with `--testTimeout=30000`, because first component renders took over Jest's 5 s default on the slowest `purity-linux` agent (builds #18 and #23).
-- `ios/Podfile` raises `MACOSX_DEPLOYMENT_TARGET` below 12.0 to 12.0 in the Pods project and its targets, because Xcode 27 on the self-hosted Mac agent rejects lower values and the Mac Catalyst archive failed (build #24).
+- `ios/Podfile` sets `MACOSX_DEPLOYMENT_TARGET` to 12.0 in the Pods project and its targets when it is unset or lower, because Xcode 27 on the self-hosted Mac agent rejects lower values, falls back to 10.15 when none is set, and the Mac Catalyst archive failed (builds #24–#26).
 - Agent installation, fork-PR policy, and disabling GitHub Actions are configured outside the repository.
