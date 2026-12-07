@@ -1,6 +1,6 @@
 # TASK-024: Run GitHub workflows on self-hosted Buildkite agents
 
-Status: Complete (source and local validation; CI lint and unit pass on `purity-linux`, Mac Catalyst not yet verified on `purity-macos`)
+Status: Complete (source and local validation; CI lint and unit pass on `purity-linux`, Mac Catalyst reaches the Xcode archive on `purity-macos`, which fails because the `TSBackgroundFetch` pod has no Mac Catalyst slice; out of scope)
 
 Requirement: REQ-020
 
@@ -28,6 +28,6 @@ Requirement: REQ-020
 
 ## Not done
 
-- Build #19 passed lint and unit on `purity-linux`; no Mac Catalyst build has completed on `purity-macos` yet.
+- Build #19 passed lint and unit on `purity-linux`. Build #28 ran Mac Catalyst on `purity-macos` into the Xcode archive, which fails at `TSBackgroundFetch/TSBackgroundFetch.h` because the `TSBackgroundFetch` 4.1.1 xcframework has no Mac Catalyst slice; this predates the migration and is out of scope.
 - The UI Steps are not checked by tests; workflow or `runs-on` changes must be mirrored there manually.
 - Agent installation, fork-PR policy and disabling GitHub Actions are settings outside the repository; see the migration report.
