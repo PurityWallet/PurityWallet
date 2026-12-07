@@ -162,3 +162,9 @@
 - Mac Catalyst builds leave background fetch out: `ios/Podfile` excludes `RNBackgroundFetch.mm` from `macosx` SDK (Mac Catalyst) compilation and removes `RNBackgroundFetch` and `TSBackgroundFetch` from the app's Mac Catalyst link flags.
 - On Mac Catalyst the app does not load `react-native-background-fetch`; Ark background swap monitoring registration, run completion, timeout and stop calls become no-ops. Ark swaps are still handled in the foreground. Background fetch on macOS is not required.
 - iOS device and simulator builds, and Android, keep background fetch unchanged.
+
+## REQ-022: Embed valid React Native frameworks in Mac Catalyst builds
+
+- React Native 0.85.3's prebuilt `React.framework` and `ReactNativeDependencies.framework` Mac Catalyst slices hold copies where the macOS versioned layout has symlinks (`Versions/Current`, the root binary and `Resources`) and keep resource bundles at the framework root. `codesign` rejects the embedded frameworks ("bundle format is ambiguous"), so the Mac Catalyst DMG workflow fails after a successful archive (REQ-020, Buildkite build #33).
+- When Mac Catalyst builds embed such a framework, restore the versioned layout: `Versions/Current` → `A`, the root binary and `Resources` as symlinks into `Versions/Current`, and root resource bundles moved into `Versions/A/Resources`.
+- Frameworks that already have the versioned layout, and iOS device and simulator builds, are unchanged.
