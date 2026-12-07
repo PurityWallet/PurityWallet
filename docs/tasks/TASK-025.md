@@ -1,6 +1,6 @@
 # TASK-025: Build Mac Catalyst without background fetch
 
-Status: Source and local validation complete; the Mac Catalyst archive is not yet verified on macOS (Buildkite builds #30 and #32 failed with earlier versions, see Scope).
+Status: Complete for the archive: Buildkite build #33 archived the Mac Catalyst app on `purity-macos` (builds #30 and #32 failed with earlier versions, see Scope). Its later ad-hoc signing failure is TASK-026. iOS device and simulator builds are not yet verified on macOS.
 
 Requirement: REQ-021
 
@@ -19,5 +19,5 @@ Requirement: REQ-021
 
 ## Not done
 
-- No Xcode build ran: the Mac Catalyst archive, and the iOS device and simulator builds that must still link background fetch, need macOS (the Buildkite Mac Catalyst job with the `mac-dmg` label, or `bundle exec fastlane ios install_pods` and `SKIP_APP_STORE_CONNECT_AUTH=1 SKIP_CLEAR_DERIVED_DATA=1 bundle exec fastlane ios build_catalyst_app_lane` locally).
+- The iOS device and simulator builds that must still link background fetch were not built; they need Xcode on macOS, and CI runs only the Mac Catalyst build.
 - `ios/Podfile.lock`'s `PODFILE CHECKSUM` is not updated; the next `pod install` rewrites it.

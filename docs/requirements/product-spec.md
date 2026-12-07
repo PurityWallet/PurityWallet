@@ -151,6 +151,10 @@ All `.github/workflows/*.yml` files run on self-hosted Buildkite agents through 
 
 The `TSBackgroundFetch` xcframework has no Mac Catalyst slice, so Mac Catalyst builds do not include background fetch. `ios/Podfile` compiles the `RNBackgroundFetch` native module only for iOS and drops `RNBackgroundFetch` and `TSBackgroundFetch` from the app's Mac Catalyst link flags. On Mac Catalyst the app does not load `react-native-background-fetch`, and Ark background swap monitoring is not registered; Ark swaps are still handled in the foreground. iOS and Android keep background fetch unchanged.
 
+## Mac Catalyst framework layout (REQ-022)
+
+React Native 0.85.3's prebuilt `React.framework` and `ReactNativeDependencies.framework` Mac Catalyst slices are not valid macOS framework bundles, so `codesign` rejects them. Mac Catalyst builds restore the versioned layout (`Versions/Current` and root symlinks, resource bundles in `Resources`) when the frameworks are embedded in the app. Frameworks already in that layout and iOS builds are unchanged.
+
 ## Unsigned CI release artifacts (REQ-019)
 
 Android CI builds a Release APK without a keystore or post-build signing and uploads it as `unsigned-apk`. iOS CI archives the Release app for a generic physical iOS device with code signing disabled, then uploads the `.xcarchive` as a compressed `unsigned-ios-archive` artifact. Both preserve the app version and timestamp-based build number.
