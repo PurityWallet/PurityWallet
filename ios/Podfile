@@ -55,9 +55,9 @@ post_install do |installer|
     end
   end
   # The TSBackgroundFetch xcframework has no Mac Catalyst slice, so Mac Catalyst builds leave background fetch out:
-  # RNBackgroundFetch compiles only its dummy source for the macosx SDK, and the app's Mac Catalyst link flags drop
-  # both pods below. Xcode 27 ignored a platformFilter on the Pods dependencies (Buildkite build #30).
-  catalyst_excluded_pods = ['RNBackgroundFetch', 'TSBackgroundFetch']
+  # RNBackgroundFetch compiles only its dummy source for the macosx SDK, and the app links both pods for the iOS
+  # SDKs only (below). Xcode 27 ignored a platformFilter on the Pods dependencies (Buildkite build #30).
+  ios_only_ldflags = [' -l"RNBackgroundFetch"', ' -framework "TSBackgroundFetch"']
   background_fetch_targets = installer.pods_project.targets.select { |target| target.name == 'RNBackgroundFetch' }
   background_fetch_targets.flat_map(&:build_configurations).each do |config|
     config.build_settings['EXCLUDED_SOURCE_FILE_NAMES[sdk=macosx*]'] = 'RNBackgroundFetch.mm'
@@ -77,11 +77,9 @@ post_install do |installer|
       # Order matters: match -Xcc variant first to avoid leaving a dangling -Xcc
       content.gsub!('-Xcc -fmodule-map-file="${PODS_ROOT}/Headers/Public/RCTDeprecation/RCTDeprecation.modulemap" ', '')
       content.gsub!('-fmodule-map-file="${PODS_ROOT}/Headers/Public/RCTDeprecation/RCTDeprecation.modulemap" ', '')
-      catalyst_ldflags = content[/^OTHER_LDFLAGS = .*$/].sub('OTHER_LDFLAGS', 'OTHER_LDFLAGS[sdk=macosx*]')
-      catalyst_excluded_pods.each do |pod|
-        catalyst_ldflags = catalyst_ldflags.sub(" -l\"#{pod}\"", '').sub(" -framework \"#{pod}\"", '')
-      end
-      content << "#{catalyst_ldflags}\n"
+      # $(inherited) in a conditional setting inherits the unconditional value at the same level.
+      ios_only_ldflags.each { |flag| content.sub!(flag, '') }
+      content << "OTHER_LDFLAGS[sdk=iphone*] = $(inherited)#{ios_only_ldflags.join}\n"
       File.write(xcconfig_path, content)
     end
   end

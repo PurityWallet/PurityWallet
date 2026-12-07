@@ -99,10 +99,11 @@ it('compiles and links background fetch for iOS only', () => {
     ],
     [{}],
   ]);
+  // $(inherited) in a conditional setting inherits the unconditional value at the same level.
   expect(xcconfig).toBe(
     'GCC_PREPROCESSOR_DEFINITIONS = $(inherited) COCOAPODS=1\n' +
-      'OTHER_LDFLAGS = $(inherited) -ObjC -l"BVLinearGradient" -l"RNBackgroundFetch" -l"RNCAsyncStorage" -framework "Foundation" -framework "TSBackgroundFetch" -framework "UIKit"\n' +
+      'OTHER_LDFLAGS = $(inherited) -ObjC -l"BVLinearGradient" -l"RNCAsyncStorage" -framework "Foundation" -framework "UIKit"\n' +
       'USE_HERMES = true\n' +
-      'OTHER_LDFLAGS[sdk=macosx*] = $(inherited) -ObjC -l"BVLinearGradient" -l"RNCAsyncStorage" -framework "Foundation" -framework "UIKit"\n',
+      'OTHER_LDFLAGS[sdk=iphone*] = $(inherited) -l"RNBackgroundFetch" -framework "TSBackgroundFetch"\n',
   );
 });
