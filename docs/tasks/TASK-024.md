@@ -18,10 +18,12 @@ Requirement: REQ-020
 - Remove the Mac Catalyst signing, TestFlight and App Store Connect steps and the iOS Bugsnag upload, so no workflow references a secret.
 - Remove `setup-xcode` from the Mac Catalyst and iOS release workflows, because it needs sudo on the Mac agent.
 - Set a UTF-8 locale in the Mac Catalyst and iOS release workflows, because CocoaPods fails without one on the Mac agent.
+- Raise Pods' macOS deployment targets below 12.0 in `ios/Podfile`, because Xcode 27 rejects them.
 
 ## Verification
 
 - `tests/unit/buildkite-gha-workflows.test.js` failed before the change and passed afterwards. It checks that `ci.yml` runs on pushes to non-`master` branches and contains only the lint and unit jobs, that unit tests run with a 30 s timeout, that no workflow modifies the agent host, calls the GitHub API with `github.token`, requests workflow permissions or leaves a setup action's `token` input at its `github.token` default, references secrets, `setup-xcode` or Catalyst signing/TestFlight steps, that the CocoaPods workflows set a UTF-8 locale, the Catalyst triggers, and that the Catalyst label step parses labels from a stubbed API and fails if the lookup fails.
+- `tests/unit/podfile-deployment-target.test.js` runs the Podfile's `post_install` against stubbed Pods targets with Ruby; it failed before the Podfile change and passes afterwards.
 - `tests/unit/unsigned-release-workflows.test.js` still passes; ESLint passes on the new test.
 
 ## Not done
