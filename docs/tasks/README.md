@@ -23,3 +23,7 @@
 - [TASK-021: Independent iOS identity and historical release record](TASK-021.md) — prior local TASK-008; current Apple identity follows TASK-019.
 - [TASK-022: Deploy BitcoinPurity payment notifications](TASK-022.md) — REQ-018; prior local TASK-009, including retention disclosures and historical TestFlight verification.
 - [TASK-023: Remove Android and iOS release signing from CI](TASK-023.md) — REQ-019; unsigned build artifacts replace signed releases and TestFlight upload.
+- [TASK-024: Run GitHub workflows on self-hosted Buildkite agents](TASK-024.md) — REQ-020; custom GitHub Actions importer, runner-only cleanup removed, Mac Catalyst trigger adapted.
+- [TASK-025: Build Mac Catalyst without background fetch](TASK-025.md) — REQ-021; background fetch compiled and linked for iOS only, JavaScript no-op on Mac Catalyst.
+- [TASK-026: Embed valid React Native frameworks in Mac Catalyst builds](TASK-026.md) — REQ-022; versioned layout restored for React Native's prebuilt Mac Catalyst frameworks.
+- [TASK-027: Stop caching npm in the Mac agent workflows](TASK-027.md) — REQ-020; the npm cache save timed out on the Mac agent.

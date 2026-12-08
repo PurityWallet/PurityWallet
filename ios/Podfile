@@ -43,14 +43,24 @@ post_install do |installer|
     :mac_catalyst_enabled => true,
     :ccache_enabled => ENV['USE_CCACHE'] == '1',
   )
-  minimum_ios_target = Gem::Version.new(min_ios_version_supported)
-  installer.pods_project.targets.each do |target|
-    target.build_configurations.each do |config|
-      deployment_target = config.build_settings['IPHONEOS_DEPLOYMENT_TARGET']
-      if deployment_target && Gem::Version.new(deployment_target) < minimum_ios_target
-        config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = minimum_ios_target.to_s
-      end
+  # Xcode derives the Mac Catalyst deployment target from the iOS one through the SDK's version map.
+  # The map has no iOS 15.1 entry, so Xcode falls back to macOS 10.15, which Xcode 27 rejects.
+  # Pods use the app target's iOS 15.6 (macOS 12.5) instead.
+  minimum_ios_target = Gem::Version.new('15.6')
+  pods_configs = installer.pods_project.build_configurations + installer.pods_project.targets.flat_map(&:build_configurations)
+  pods_configs.each do |config|
+    deployment_target = config.build_settings['IPHONEOS_DEPLOYMENT_TARGET']
+    if deployment_target && Gem::Version.new(deployment_target) < minimum_ios_target
+      config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = minimum_ios_target.to_s
     end
+  end
+  # The TSBackgroundFetch xcframework has no Mac Catalyst slice, so Mac Catalyst builds leave background fetch out:
+  # RNBackgroundFetch compiles only its dummy source for the macosx SDK, and the app links both pods for the iOS
+  # SDKs only (below). Xcode 27 ignored a platformFilter on the Pods dependencies (Buildkite build #30).
+  ios_only_ldflags = [' -l"RNBackgroundFetch"', ' -framework "TSBackgroundFetch"']
+  background_fetch_targets = installer.pods_project.targets.select { |target| target.name == 'RNBackgroundFetch' }
+  background_fetch_targets.flat_map(&:build_configurations).each do |config|
+    config.build_settings['EXCLUDED_SOURCE_FILE_NAMES[sdk=macosx*]'] = 'RNBackgroundFetch.mm'
   end
   # Fix RCTDeprecation module map error with Xcode 16+/26+ (required for react-native-notifications).
   # The bridging header imports RCTBridgeModule.h which does
@@ -60,13 +70,49 @@ post_install do |installer|
   # Fix: remove RCTDeprecation -fmodule-map-file from the consumer xcconfigs
   # so the import resolves as a plain textual include via HEADER_SEARCH_PATHS.
   # No code uses @import RCTDeprecation, so this is safe.
+  # React Native 0.85.3's prebuilt React and ReactNativeDependencies Mac Catalyst frameworks hold copies instead of the
+  # Versions/Current, binary and Resources symlinks and keep resource bundles at the framework root, so codesign
+  # rejects them ("bundle format is ambiguous"). Restore the versioned layout after the embed script copies them.
+  normalize_catalyst_framework = <<~'SH'
+    normalize_catalyst_framework()
+    {
+      local framework="$1"
+      local name
+      name="$(basename -s .framework "${framework}")"
+      if [ "${EFFECTIVE_PLATFORM_NAME}" != "-maccatalyst" ] || [ ! -d "${framework}/Versions/A" ] || [ -L "${framework}/Versions/Current" ]; then
+        return
+      fi
+      for item in "${framework}"/*; do
+        case "${item}" in
+          */Versions) ;;
+          *.bundle) mv "${item}" "${framework}/Versions/A/Resources/" ;;
+          *) rm -rf "${item}" ;;
+        esac
+      done
+      rm -rf "${framework}/Versions/Current"
+      ln -s A "${framework}/Versions/Current"
+      ln -s "Versions/Current/${name}" "${framework}/${name}"
+      ln -s Versions/Current/Resources "${framework}/Resources"
+    }
+
+  SH
   installer.generated_aggregate_targets.each do |aggregate_target|
+    script_path = aggregate_target.embed_frameworks_script_path
+    script = File.read(script_path)
+    script.sub!("# Copies and strips a vendored framework\n") { |comment| normalize_catalyst_framework + comment }
+    script.sub!(/^  rsync .*"\$\{source\}" "\$\{destination\}"\n/) do |rsync|
+      rsync + %(  normalize_catalyst_framework "${destination}/$(basename "${source}")"\n)
+    end
+    File.write(script_path, script)
     aggregate_target.xcconfigs.each do |config_name, config|
       xcconfig_path = aggregate_target.xcconfig_path(config_name)
       content = File.read(xcconfig_path)
       # Order matters: match -Xcc variant first to avoid leaving a dangling -Xcc
       content.gsub!('-Xcc -fmodule-map-file="${PODS_ROOT}/Headers/Public/RCTDeprecation/RCTDeprecation.modulemap" ', '')
       content.gsub!('-fmodule-map-file="${PODS_ROOT}/Headers/Public/RCTDeprecation/RCTDeprecation.modulemap" ', '')
+      # $(inherited) in a conditional setting inherits the unconditional value at the same level.
+      ios_only_ldflags.each { |flag| content.sub!(flag, '') }
+      content << "OTHER_LDFLAGS[sdk=iphone*] = $(inherited)#{ios_only_ldflags.join}\n"
       File.write(xcconfig_path, content)
     end
   end
