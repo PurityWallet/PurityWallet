@@ -47,8 +47,9 @@ it.each(['build-mac-catalyst.yml', 'build-ios-release-pullrequest.yml'])('sets a
 });
 
 // Saving the ~2 GB npm cache to Buildkite's cache from the Mac agent timed out after the DMG was built (build #34).
-it('does not cache npm in the Catalyst build', () => {
-  const setupNode = catalyst.jobs.build.steps.find(step => step.uses?.startsWith('actions/setup-node@'));
+it.each(['build-mac-catalyst.yml', 'build-ios-release-pullrequest.yml'])('does not cache npm in %s', file => {
+  const workflow = workflows[workflowFiles.indexOf(`.github/workflows/${file}`)];
+  const setupNode = workflow.jobs.build.steps.find(step => step.uses?.startsWith('actions/setup-node@'));
   expect(setupNode.with).not.toHaveProperty('cache');
 });
 

@@ -68,7 +68,6 @@ jobs:
         with:
           token: ''
           node-version: 24
-          cache: 'npm'
 
       - name: Setup Xcode Path
         run: |
