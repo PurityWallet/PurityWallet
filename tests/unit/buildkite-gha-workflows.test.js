@@ -46,6 +46,12 @@ it.each(['build-mac-catalyst.yml', 'build-ios-release-pullrequest.yml'])('sets a
   expect(workflow.env).toEqual({ LANG: 'en_US.UTF-8', LC_ALL: 'en_US.UTF-8' });
 });
 
+// Saving the ~2 GB npm cache to Buildkite's cache from the Mac agent timed out after the DMG was built (build #34).
+it('does not cache npm in the Catalyst build', () => {
+  const setupNode = catalyst.jobs.build.steps.find(step => step.uses?.startsWith('actions/setup-node@'));
+  expect(setupNode.with).not.toHaveProperty('cache');
+});
+
 it('builds Catalyst unsigned without TestFlight upload', () => {
   expect(JSON.stringify(catalyst)).not.toMatch(/testflight|keychain/i);
 });

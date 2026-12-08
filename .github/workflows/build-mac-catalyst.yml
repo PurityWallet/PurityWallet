@@ -58,7 +58,6 @@ jobs:
         with:
           token: ''
           node-version: 24
-          cache: 'npm'
 
       - name: Set up Ruby
         if: github.event_name == 'workflow_dispatch' || steps.labels.outputs.has_mac_dmg == 'true'
