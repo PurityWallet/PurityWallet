@@ -1,6 +1,6 @@
 # TASK-026: Embed valid React Native frameworks in Mac Catalyst builds
 
-Status: Source and local validation complete; the Mac Catalyst DMG is not yet verified on macOS.
+Status: Complete: Buildkite build #34 ad-hoc signed the Mac Catalyst app, created the DMG and uploaded it as an artifact. Launching the app is not yet verified.
 
 Requirement: REQ-022
 
@@ -18,5 +18,5 @@ Requirement: REQ-022
 
 ## Not done
 
-- `codesign` and the app launch were not run: they need macOS (Buildkite Mac Catalyst job with the `mac-dmg` label).
+- The app launch was not verified.
 - The fix depends on React Native's prebuilt layout and CocoaPods' embed script text; remove it once React Native ships valid Mac Catalyst frameworks.
