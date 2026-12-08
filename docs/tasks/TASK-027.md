@@ -1,6 +1,6 @@
 # TASK-027: Stop caching npm in the Mac agent workflows
 
-Status: Source and local validation complete; the next Buildkite Mac Catalyst run has not yet verified it.
+Status: Complete for the Mac Catalyst workflow (Buildkite build #36); the iOS release workflow has not yet run with it.
 
 Requirement: REQ-020
 
@@ -14,7 +14,8 @@ Requirement: REQ-020
 
 - A new case in `tests/unit/buildkite-gha-workflows.test.js` failed for each workflow before its change and passes afterwards.
 - `npm run lint` passes with three existing formatting warnings in unrelated files; `npm run unit` passes.
+- Buildkite build #36 (`8c0d630`) ran the Mac Catalyst job without the npm cache: it archived, ad-hoc signed and packaged the DMG, uploaded it as an artifact and passed.
 
 ## Not done
 
-- Neither job has yet run with this change on Buildkite; the iOS release workflow runs only on pushes to `master` or manual dispatch.
+- The iOS release workflow has not yet run with this change on Buildkite; it runs only on pushes to `master` or manual dispatch.
