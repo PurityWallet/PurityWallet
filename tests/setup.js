@@ -105,6 +105,7 @@ jest.mock('react-native-device-info', () => {
     hasGmsSync: jest.fn().mockReturnValue(true),
     hasHmsSync: jest.fn().mockReturnValue(false),
     isTablet: jest.fn().mockReturnValue(false),
+    supportedAbisSync: jest.fn().mockReturnValue(['arm64-v8a']),
   };
 });
 

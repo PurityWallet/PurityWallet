@@ -34,7 +34,11 @@ jobs:
           ${{ runner.os }}-gradle-
 
     - name: Install node_modules
-      run: npm ci || npm ci
+      env:
+        NODE_AUTH_TOKEN: ${{ secrets.PWC_PACKAGES_READ_TOKEN }}
+      run: |
+        echo '//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}' >> .npmrc
+        npm ci || npm ci
 
     - name: Use specific Java version for sdkmanager to work
       uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
@@ -80,7 +84,11 @@ jobs:
         cache: 'npm'
 
     - name: Install node_modules
-      run: npm ci || npm ci
+      env:
+        NODE_AUTH_TOKEN: ${{ secrets.PWC_PACKAGES_READ_TOKEN }}
+      run: |
+        echo '//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}' >> .npmrc
+        npm ci || npm ci
 
     - name: Use specific Java version for sdkmanager to work
       uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0

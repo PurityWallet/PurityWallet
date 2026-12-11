@@ -163,3 +163,9 @@ The backend now runs on node1 with verified HTTPS, renewal, API contracts, Purit
 The notification privacy notice no longer promises automatic deletion when delivery is disabled or the wallet is uninstalled. It follows the verified retention policy, with complete English and Chinese copy and existing English fallback for other locales. This disclosure correction is available in TestFlight as iOS `1.0.0 (2)`; it does not alter the notification protocol or wallet data.
 
 The deployment and TestFlight results above concern APNs topic `org.bitcoinpurity.puritywallet`. During the October 30 source integration, Apple identifiers remain those selected by origin/master (`au.com.bitcoininstitute.puritywallet`), and the notification startup validation/example now require that matching topic. New topic credentials, provisioning profiles, app records, and actual-device delivery have not been deployed or verified by this integration.
+
+## Purity Wallet Connect Provider
+
+REQ-023 adds `@bitcoinpurity/pwc-provider-rn` 0.1.0 and `@ubjs/react-native` 0.31.0-8. The SDK is published only on GitHub Packages, so every `npm ci` needs a GitHub token with `read:packages`: developers add `//npm.pkg.github.com/:_authToken=<token>` to their user `~/.npmrc`, and the Buildkite pipeline must provide the `PWC_PACKAGES_READ_TOKEN` secret before CI can install dependencies. That secret is the one exception to REQ-020's rule that workflows reference no secrets.
+
+Native: an iOS `pod install` and an Android Gradle sync pick up the two autolinked modules. Their libraries cover iOS devices and simulators and Android `arm64-v8a`/`x86_64`; the universal APK's `armeabi-v7a` and `x86` slices carry the SDK library for `armeabi-v7a` only and no player, so PWC is hidden there. Mac Catalyst links neither. No wallet data migrates; existing wallets become eligible automatically.

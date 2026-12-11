@@ -26,10 +26,24 @@ it('runs CI on pushes to every branch except master', () => {
   expect(ci.on).toEqual({ push: { 'branches-ignore': ['master'] } });
 });
 
-// buildkite-gha resolves every referenced secret before a job starts and fails if one is missing.
-it('references no secrets', () => {
+// buildkite-gha resolves every referenced secret before a job starts and fails if one is missing. The only one is
+// the GitHub Packages read token that installs @bitcoinpurity/pwc-provider-rn (REQ-023).
+it('references only the GitHub Packages read token secret', () => {
   for (const workflow of workflows) {
-    expect(JSON.stringify(workflow)).not.toMatch(/secrets\./);
+    for (const [secret] of JSON.stringify(workflow).matchAll(/secrets\.\w+/g)) {
+      expect(secret).toBe('secrets.PWC_PACKAGES_READ_TOKEN');
+    }
+  }
+});
+
+it('authenticates every npm ci to GitHub Packages without writing the token to disk', () => {
+  const installs = workflows.flatMap(workflow =>
+    Object.values(workflow.jobs).flatMap(job => job.steps.filter(step => /\bnpm ci\b/.test(step.run ?? ''))),
+  );
+  expect(installs).toHaveLength(9);
+  for (const step of installs) {
+    expect(step.env).toEqual({ NODE_AUTH_TOKEN: '${{ secrets.PWC_PACKAGES_READ_TOKEN }}' });
+    expect(step.run.split('\n')[0]).toBe("echo '//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}' >> .npmrc");
   }
 });
 

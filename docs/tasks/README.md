@@ -27,3 +27,4 @@
 - [TASK-025: Build Mac Catalyst without background fetch](TASK-025.md) — REQ-021; background fetch compiled and linked for iOS only, JavaScript no-op on Mac Catalyst.
 - [TASK-026: Embed valid React Native frameworks in Mac Catalyst builds](TASK-026.md) — REQ-022; versioned layout restored for React Native's prebuilt Mac Catalyst frameworks.
 - [TASK-027: Stop caching npm in the Mac agent workflows](TASK-027.md) — REQ-020; the npm cache save timed out on the Mac agent.
+- [TASK-028: PWC Provider through the React Native SDK](TASK-028.md) — REQ-023; prebuilt SDK, wallet backend, pairing and approval UI, iOS/Android only.

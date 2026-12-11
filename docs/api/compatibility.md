@@ -75,3 +75,19 @@ REQ-020 moves workflow execution to self-hosted Buildkite agents through Buildki
 Android E2E boot preparation uses standard API 36 `am` shell commands before Detox starts. It changes no application APIs, permissions, wallet state, runtime dialog policy or test selection.
 
 E2E feature gating and offline historical hardware fixtures change tests only. No production feature, Electrum RPC/endpoint, wallet storage, seed, signing or Coinbase spendability contract changes. See REQ-013 and the E2E feature/fixture boundaries in the testing architecture.
+
+## Purity Wallet Connect (REQ-023)
+
+PurityWallet implements PWC-CORE-001 v0.2.1 and the Provider side of PWC-TRANSPORT-REMOTE-001 v0.2.0 through `@bitcoinpurity/pwc-provider-rn` 0.1.0. Messages are NIP-44 encrypted ephemeral Nostr events of kind `27180` on `wss://relay.damus.io`; the wallet answers only paired Clients. Delegator pairings fail with `DELEGATION_DISABLED`. LOCAL, BROWSER and MOBILE (`wake_url`, `return`) are not offered.
+
+| Item | Value |
+|---|---|
+| Network | `mainnet` |
+| Script types | `p2wpkh`, `p2pkh` |
+| Account methods | `account.getBalance`, `address.getReceiveAddress`, `address.list`, `utxo.list`, `transaction.list`, `transaction.get`, `psbt.create`, `psbt.sign`, `message.sign`, `transaction.broadcast` |
+| Message formats | `bip322-simple` for P2WPKH accounts, `legacy` for P2PKH accounts |
+| Identifiers | `wallet_id` `w` + 32 hex characters; `account_id` `<wallet_id>:0`; stable for a wallet on a device, not across devices |
+| Events | Not sent (`Provider.notify` is not called) |
+| Capabilities platform | `desktop`, as reported by the SDK (its open question RN-1) |
+
+Wallet storage, seeds, derivation, Electrum RPCs and the existing Send, Coin Control and replay-check contracts are unchanged. The Provider state (pairing transport keys, grants, Operations) is a new Keychain item, `pwc_provider_state`, and is not part of wallet backups: a restored or reinstalled wallet must pair again.
