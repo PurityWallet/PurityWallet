@@ -116,9 +116,37 @@ it('compiles and links background fetch for iOS only', () => {
     'GCC_PREPROCESSOR_DEFINITIONS = $(inherited) COCOAPODS=1\n' +
       'OTHER_LDFLAGS = $(inherited) -ObjC -l"BVLinearGradient" -l"RNCAsyncStorage" -framework "Foundation" -framework "UIKit"\n' +
       'USE_HERMES = true\n' +
-      'OTHER_LDFLAGS[sdk=iphone*] = $(inherited) -l"RNBackgroundFetch" -framework "TSBackgroundFetch"\n',
+      'OTHER_LDFLAGS[sdk=iphone*] = $(inherited) -l"RNBackgroundFetch" -framework "TSBackgroundFetch" -l"UbjsReactNative" -framework "UniffiRuntimeJsi" -framework "pwc_provider_rn"\n',
   );
 });
+
+/* eslint-disable no-template-curly-in-string -- the shell variables of CocoaPods' embed script */
+// Neither xcframework of the PWC SDK and its player (REQ-023) has a Mac Catalyst slice: the app links them, and
+// embeds them, for the iOS SDKs only.
+it('links and embeds the PWC frameworks for iOS only', () => {
+  const { xcconfig, frameworksScript } = runPostInstall({
+    xcconfig:
+      'OTHER_LDFLAGS = $(inherited) -ObjC -l"RNCAsyncStorage" -l"UbjsReactNative" -framework "UIKit" -framework "UniffiRuntimeJsi" -framework "hermes" -framework "pwc_provider_rn"\n',
+    frameworksScript:
+      'if [[ "$CONFIGURATION" == "Release" ]]; then\n' +
+      '  install_framework "${PODS_XCFRAMEWORKS_BUILD_DIR}/PwcProviderRn/pwc_provider_rn.framework"\n' +
+      '  install_framework "${PODS_XCFRAMEWORKS_BUILD_DIR}/UbjsReactNative/UniffiRuntimeJsi.framework"\n' +
+      '  install_framework "${PODS_XCFRAMEWORKS_BUILD_DIR}/hermes-engine/Pre-built/hermes.framework"\n' +
+      'fi\n',
+  });
+  expect(xcconfig).toBe(
+    'OTHER_LDFLAGS = $(inherited) -ObjC -l"RNCAsyncStorage" -framework "UIKit" -framework "hermes"\n' +
+      'OTHER_LDFLAGS[sdk=iphone*] = $(inherited) -l"RNBackgroundFetch" -framework "TSBackgroundFetch" -l"UbjsReactNative" -framework "UniffiRuntimeJsi" -framework "pwc_provider_rn"\n',
+  );
+  expect(frameworksScript).toBe(
+    'if [[ "$CONFIGURATION" == "Release" ]]; then\n' +
+      '  [ "${EFFECTIVE_PLATFORM_NAME}" = "-maccatalyst" ] || install_framework "${PODS_XCFRAMEWORKS_BUILD_DIR}/PwcProviderRn/pwc_provider_rn.framework"\n' +
+      '  [ "${EFFECTIVE_PLATFORM_NAME}" = "-maccatalyst" ] || install_framework "${PODS_XCFRAMEWORKS_BUILD_DIR}/UbjsReactNative/UniffiRuntimeJsi.framework"\n' +
+      '  install_framework "${PODS_XCFRAMEWORKS_BUILD_DIR}/hermes-engine/Pre-built/hermes.framework"\n' +
+      'fi\n',
+  );
+});
+/* eslint-enable no-template-curly-in-string */
 
 // CocoaPods' generated embed script, reduced to the lines post_install edits.
 const embedFrameworksScript = `#!/bin/sh

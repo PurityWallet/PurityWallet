@@ -58,6 +58,11 @@ post_install do |installer|
   # RNBackgroundFetch compiles only its dummy source for the macosx SDK, and the app links both pods for the iOS
   # SDKs only (below). Xcode 27 ignored a platformFilter on the Pods dependencies (Buildkite build #30).
   ios_only_ldflags = [' -l"RNBackgroundFetch"', ' -framework "TSBackgroundFetch"']
+  # Neither the PWC SDK's xcframework nor its player's (REQ-023) has a Mac Catalyst slice: the app links the player
+  # and both frameworks for the iOS SDKs only, and the embed script skips the frameworks that CocoaPods did not copy.
+  # JavaScript does not load the SDK on Mac Catalyst.
+  ios_only_ldflags += [' -l"UbjsReactNative"', ' -framework "UniffiRuntimeJsi"', ' -framework "pwc_provider_rn"']
+  ios_only_frameworks = /^(\s*)(install_framework ".*\/(?:pwc_provider_rn|UniffiRuntimeJsi)\.framework")$/
   background_fetch_targets = installer.pods_project.targets.select { |target| target.name == 'RNBackgroundFetch' }
   background_fetch_targets.flat_map(&:build_configurations).each do |config|
     config.build_settings['EXCLUDED_SOURCE_FILE_NAMES[sdk=macosx*]'] = 'RNBackgroundFetch.mm'
@@ -103,6 +108,7 @@ post_install do |installer|
     script.sub!(/^  rsync .*"\$\{source\}" "\$\{destination\}"\n/) do |rsync|
       rsync + %(  normalize_catalyst_framework "${destination}/$(basename "${source}")"\n)
     end
+    script.gsub!(ios_only_frameworks, '\1[ "${EFFECTIVE_PLATFORM_NAME}" = "-maccatalyst" ] || \2')
     File.write(script_path, script)
     aggregate_target.xcconfigs.each do |config_name, config|
       xcconfig_path = aggregate_target.xcconfig_path(config_name)

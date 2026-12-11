@@ -69,7 +69,11 @@ jobs:
 
       - name: Install Node modules
         if: github.event_name == 'workflow_dispatch' || steps.labels.outputs.has_mac_dmg == 'true'
-        run: npm ci
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.PWC_PACKAGES_READ_TOKEN }}
+        run: |
+          echo '//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}' >> .npmrc
+          npm ci
 
       - name: Cache CocoaPods
         if: github.event_name == 'workflow_dispatch' || steps.labels.outputs.has_mac_dmg == 'true'

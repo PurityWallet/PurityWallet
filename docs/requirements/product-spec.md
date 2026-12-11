@@ -145,7 +145,7 @@ Default creation and entropy tests follow the preselected on-chain wallet type. 
 
 ## Self-hosted Buildkite CI (REQ-020)
 
-All `.github/workflows/*.yml` files run on self-hosted Buildkite agents through Buildkite's GitHub Actions compatibility. The Buildkite pipeline's Steps, configured in the Buildkite UI, run the `github-actions` Buildkite plugin on the `linux-small` queue; it maps `ubuntu-*` jobs to `purity-linux` and `macos-*` jobs to `purity-macos`, and the build's GitHub event selects the applicable workflows. Triggers, steps, artifacts and REQ-019 unsigned release behavior are retained, including `workflow_dispatch`. Steps that cleaned disposable GitHub runners or changed host KVM rules are removed, and every workflow requests no GitHub token (`permissions: {}`, with `token: ''` on setup actions whose input defaults to it). CI runs only lint and unit tests: integration and Detox E2E tests reach the live Purity network and run locally only. CI supplies no test-wallet mnemonics or extended public keys, so the unit, integration and E2E cases that need them skip themselves. The Mac Catalyst workflow runs on pushes to every branch except `master`, looks up the branch's open PR into `master` through the unauthenticated public GitHub API, and builds only when that PR has the `mac-dmg` label; it builds an unsigned DMG and performs no signing, TestFlight upload or Bugsnag upload, because no imported workflow references Buildkite secrets; Pods' iOS deployment targets below the app's 15.6 are raised to 15.6, so their derived Mac Catalyst target is macOS 12.5 and Xcode 27 can archive it; adding a label alone no longer starts a build, and no PR comment is posted. The Mac Catalyst and unsigned iOS release workflows do not cache npm, because saving that cache from the Mac agent timed out and failed the job.
+All `.github/workflows/*.yml` files run on self-hosted Buildkite agents through Buildkite's GitHub Actions compatibility. The Buildkite pipeline's Steps, configured in the Buildkite UI, run the `github-actions` Buildkite plugin on the `linux-small` queue; it maps `ubuntu-*` jobs to `purity-linux` and `macos-*` jobs to `purity-macos`, and the build's GitHub event selects the applicable workflows. Triggers, steps, artifacts and REQ-019 unsigned release behavior are retained, including `workflow_dispatch`. Steps that cleaned disposable GitHub runners or changed host KVM rules are removed, and every workflow requests no GitHub token (`permissions: {}`, with `token: ''` on setup actions whose input defaults to it). CI runs only lint and unit tests: integration and Detox E2E tests reach the live Purity network and run locally only. CI supplies no test-wallet mnemonics or extended public keys, so the unit, integration and E2E cases that need them skip themselves. The Mac Catalyst workflow runs on pushes to every branch except `master`, looks up the branch's open PR into `master` through the unauthenticated public GitHub API, and builds only when that PR has the `mac-dmg` label; it builds an unsigned DMG and performs no signing, TestFlight upload or Bugsnag upload, because the only Buildkite secret a workflow references is the GitHub Packages read token of REQ-023; Pods' iOS deployment targets below the app's 15.6 are raised to 15.6, so their derived Mac Catalyst target is macOS 12.5 and Xcode 27 can archive it; adding a label alone no longer starts a build, and no PR comment is posted. The Mac Catalyst and unsigned iOS release workflows do not cache npm, because saving that cache from the Mac agent timed out and failed the job.
 
 ## Mac Catalyst without background fetch (REQ-021)
 
@@ -160,3 +160,32 @@ React Native 0.85.3's prebuilt `React.framework` and `ReactNativeDependencies.fr
 Android CI builds a Release APK without a keystore or post-build signing and uploads it as `unsigned-apk`. iOS CI archives the Release app for a generic physical iOS device with code signing disabled, then uploads the `.xcarchive` as a compressed `unsigned-ios-archive` artifact. Both preserve the app version and timestamp-based build number.
 
 CI performs no Apple keychain/provisioning setup, App Store IPA export, or TestFlight upload. Unsigned artifacts require appropriate signing for installation/distribution; local/manual signed-release tools remain available. Native PR E2E checks, wallet behavior, identities, and production upgrade-signature requirements remain unchanged.
+
+## Purity Wallet Connect Provider (REQ-023)
+
+PurityWallet is a PWC Provider over REMOTE: an application on another device pairs with the wallet through the public Nostr relay `wss://relay.damus.io` and then asks for balances, addresses, UTXOs, history, PSBTs, signatures and broadcasts, each subject to grants and approvals the User gives in the wallet. The protocol comes from the prebuilt `@bitcoinpurity/pwc-provider-rn` 0.1.0 package and its player `@ubjs/react-native` 0.31.0-8; the repository contains no Rust code. Both packages are installed from npm, the SDK from GitHub Packages with a `read:packages` token.
+
+PWC is offered on iOS and on Android devices whose primary ABI is `arm64-v8a` or `x86_64`. It is hidden, and the SDK is not loaded, on Mac Catalyst and on other Android ABIs, where the packages have no native library.
+
+### Wallets
+
+Single-signature HD wallets with private keys and P2WPKH or P2PKH scripts are offered, one account each, on network `mainnet`. Watch-only, multisig, Taproot, nested SegWit, single-address and Lightning wallets are not. Wallet and account identifiers are opaque hashes of the wallet ID. Each account supports `account.getBalance`, `address.getReceiveAddress`, `address.list`, `utxo.list`, `transaction.list`, `transaction.get`, `psbt.create`, `psbt.sign`, `message.sign` and `transaction.broadcast`. Message signatures use BIP-322 simple for P2WPKH and the legacy format for P2PKH. PSBTs are built with the wallet's coin selection, change address and Coinbase spendability rule.
+
+### Pairing and review
+
+Settings > Purity Wallet Connect pairs a Client from a scanned or pasted `pwc-remote:` URI and lists paired Clients with their grants. The User can unpair a Client or revoke a grant. Delegated (website) pairings are refused.
+
+### Approvals
+
+Pairing shows the Client's claimed name and the 6-digit code to compare. Permission requests show the Client, the requested scopes and network, and let the User choose the accounts to grant. PSBT signing shows the account, each output's address and amount, whether it returns to the account, the fee and the fee rate; approval first runs the legacy-chain replay check on the account's inputs being signed and asks for acknowledgement when they are shared or unknown. Message signing shows the address, format and exact message. Dismissing a prompt refuses it.
+
+### Connection and state
+
+The wallet connects to the relay only in the foreground, and only when it has a paired Client or a pairing is in progress. The Provider state is kept in the Keychain or Keystore. Wallet-change events are not sent, and `pwc.getCapabilities` reports the platform `desktop` (SDK limitation RN-1).
+
+### Acceptance criteria
+
+- Pairing, permission, PSBT-signing and message-signing prompts can be approved or refused; nothing is signed without approval.
+- A paired Client can read an account's balance, addresses, UTXOs and history, and create, sign and broadcast a transaction after approval.
+- Unpairing a Client or revoking a grant takes effect immediately.
+- Mac Catalyst and Android `armeabi-v7a`/`x86` builds start without loading the SDK and show no PWC entry.
