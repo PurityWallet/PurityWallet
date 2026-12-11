@@ -2,8 +2,7 @@ name: Tests e2e iOS
 
 on: [pull_request]
 
-permissions:
-  contents: read
+permissions: {}
 
 concurrency:
   group: e2e-ios-${{ github.ref }}
@@ -24,6 +23,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
+          token: ''
           node-version: 24
           cache: 'npm'
 
@@ -34,6 +34,7 @@ jobs:
       - name: Setup Ruby
         uses: ruby/setup-ruby@651ff0d62c5c79bed6d53ec518387aae20e72c1a # v1.329.0
         with:
+          token: ''
           ruby-version: "3.4.11"
           bundler-cache: true
 
@@ -184,10 +185,6 @@ jobs:
           - { id: wrapped-multisig, spec: bluewallet.spec.js, pattern: can create wrapped segwit 2of2 }
           - { id: private-fixtures, spec: bluewallet2.spec.js, pattern: '.*' }
           - { id: watch-only, spec: bluewallet3.spec.js, pattern: '.*' }
-    env:
-      HD_MNEMONIC: ${{ secrets.HD_MNEMONIC }}
-      HD_MNEMONIC_BIP84: ${{ secrets.HD_MNEMONIC_BIP84 }}
-      MNEMONICS_COBO: ${{ secrets.MNEMONICS_COBO }}
 
     steps:
       - name: Checkout
@@ -196,6 +193,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
+          token: ''
           node-version: 24
           cache: 'npm'
 

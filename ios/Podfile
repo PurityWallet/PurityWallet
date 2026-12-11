@@ -43,23 +43,25 @@ post_install do |installer|
     :mac_catalyst_enabled => true,
     :ccache_enabled => ENV['USE_CCACHE'] == '1',
   )
-  # Resource bundles can retain older deployment targets after React Native's
-  # post-install step. Keep every pod target within the supported iOS range.
-  minimum_ios_version = Gem::Version.new(min_ios_version_supported)
-  installer.pods_project.targets.each do |target|
-    target.build_configurations.each do |config|
-      deployment_target = config.build_settings['IPHONEOS_DEPLOYMENT_TARGET']
-      if deployment_target && Gem::Version.new(deployment_target) < minimum_ios_version
-        config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = min_ios_version_supported
-      end
-      # iOS 15.1 has no Mac Catalyst version mapping in the macOS SDK and
-      # falls back to macOS 10.15, which Xcode 27 no longer supports.
-      # Match the app's 15.6 baseline for Catalyst without raising iOS targets.
-      catalyst_version = [Gem::Version.new(config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] || min_ios_version_supported), Gem::Version.new('15.6')].max
-      config.build_settings['IPHONEOS_DEPLOYMENT_TARGET[sdk=macosx*]'] = catalyst_version.to_s
+  # Xcode derives the Mac Catalyst deployment target from the iOS one through the SDK's version map.
+  # The map has no iOS 15.1 entry, so Xcode falls back to macOS 10.15, which Xcode 27 rejects.
+  # Pods use the app target's iOS 15.6 (macOS 12.5) instead.
+  minimum_ios_target = Gem::Version.new('15.6')
+  pods_configs = installer.pods_project.build_configurations + installer.pods_project.targets.flat_map(&:build_configurations)
+  pods_configs.each do |config|
+    deployment_target = config.build_settings['IPHONEOS_DEPLOYMENT_TARGET']
+    if deployment_target && Gem::Version.new(deployment_target) < minimum_ios_target
+      config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = minimum_ios_target.to_s
     end
   end
-
+  # The TSBackgroundFetch xcframework has no Mac Catalyst slice, so Mac Catalyst builds leave background fetch out:
+  # RNBackgroundFetch compiles only its dummy source for the macosx SDK, and the app links both pods for the iOS
+  # SDKs only (below). Xcode 27 ignored a platformFilter on the Pods dependencies (Buildkite build #30).
+  ios_only_ldflags = [' -l"RNBackgroundFetch"', ' -framework "TSBackgroundFetch"']
+  background_fetch_targets = installer.pods_project.targets.select { |target| target.name == 'RNBackgroundFetch' }
+  background_fetch_targets.flat_map(&:build_configurations).each do |config|
+    config.build_settings['EXCLUDED_SOURCE_FILE_NAMES[sdk=macosx*]'] = 'RNBackgroundFetch.mm'
+  end
   # Fix RCTDeprecation module map error with Xcode 16+/26+ (required for react-native-notifications).
   # The bridging header imports RCTBridgeModule.h which does
   # #import <RCTDeprecation/RCTDeprecation.h>. With -fmodules, Clang treats this
@@ -87,6 +89,9 @@ post_install do |installer|
       # Order matters: match -Xcc variant first to avoid leaving a dangling -Xcc
       content.gsub!('-Xcc -fmodule-map-file="${PODS_ROOT}/Headers/Public/RCTDeprecation/RCTDeprecation.modulemap" ', '')
       content.gsub!('-fmodule-map-file="${PODS_ROOT}/Headers/Public/RCTDeprecation/RCTDeprecation.modulemap" ', '')
+      # $(inherited) in a conditional setting inherits the unconditional value at the same level.
+      ios_only_ldflags.each { |flag| content.sub!(flag, '') }
+      content << "OTHER_LDFLAGS[sdk=iphone*] = $(inherited)#{ios_only_ldflags.join}\n"
       File.write(xcconfig_path, content)
     end
   end

@@ -10,6 +10,12 @@ concurrency:
   group: build-ios-release-${{ github.ref }}
   cancel-in-progress: true
 
+permissions: {}
+
+env:
+  LANG: en_US.UTF-8
+  LC_ALL: en_US.UTF-8
+
 jobs:
   build:
     runs-on: macos-26
@@ -60,16 +66,12 @@ jobs:
       - name: Specify Node.js Version
         uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
+          token: ''
           node-version: 24
-          cache: 'npm'
 
       - name: Set npm version
         working-directory: ${{ runner.temp }}
         run: npm install --global npm@12.2.2
-
-      - uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90 # v1.7.0
-        with:
-          xcode-version: latest
 
       - name: Setup Xcode Path
         run: |
@@ -185,6 +187,7 @@ jobs:
       - name: Set Up Ruby
         uses: ruby/setup-ruby@651ff0d62c5c79bed6d53ec518387aae20e72c1a # v1.329.0
         with:
+          token: ''
           ruby-version: 3.4.11
 
       - name: System Debug Information
@@ -336,15 +339,6 @@ jobs:
           vm_stat | grep -E "(Pages free|Pages active)" | head -2
           
           echo -e "\033[1;31m========================================================\033[0m"
-
-      - name: Upload Bugsnag Sourcemaps
-        if: success()
-        run: bundle exec fastlane ios upload_bugsnag_sourcemaps
-        env:
-          BUGSNAG_API_KEY: ${{ secrets.BUGSNAG_API_KEY }}
-          BUGSNAG_RELEASE_STAGE: production
-          PROJECT_VERSION: ${{ env.PROJECT_VERSION }}
-          NEW_BUILD_NUMBER: ${{ env.NEW_BUILD_NUMBER }}
 
       - name: Upload Build Logs
         if: always()

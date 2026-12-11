@@ -624,3 +624,24 @@ describe('actionable swap notifications', () => {
     assert.strictEqual(backgroundTesting.lastSeenActionMap.size, 0);
   });
 });
+
+describe('without background fetch (Mac Catalyst)', () => {
+  it('makes register, run, timeout and stop no-ops', async () => {
+    let catalyst!: typeof import('../../blue_modules/arkade-background');
+    jest.isolateModules(() => {
+      jest.doMock('../../blue_modules/background-fetch', () => ({ __esModule: true, default: null }));
+      catalyst = require('../../blue_modules/arkade-background');
+    });
+
+    await catalyst.registerArkBackgroundTask();
+    await catalyst.runArkBackgroundTask('task-mac');
+    catalyst.onArkBackgroundTaskTimeout('task-mac');
+    await catalyst.stopArkBackgroundTask();
+
+    const catalystState = catalyst.getArkTaskState();
+    assert.strictEqual(catalystState.lastRegisteredAt, null);
+    assert.strictEqual(catalystState.availability, 'unknown');
+    assert.strictEqual(catalystState.lastError, 'timeout');
+    assert.notStrictEqual(catalystState.lastUnregisteredAt, null);
+  });
+});

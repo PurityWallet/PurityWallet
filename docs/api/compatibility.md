@@ -10,7 +10,7 @@ An unknown result requires a distinct replay-risk acknowledgement before signing
 
 All supported app locales provide the same seven replay-check localization keys. This changes translated presentation only; API responses and transaction/navigation contracts are unchanged.
 
-Android retains public identity `org.bitcoinpurity.puritywallet` and shared preference namespace `group.io.bluewallet.bluewallet`. Apple uses `au.com.bitcoininstitute.puritywallet`, extension suffixes `.Stickers`, `.MarketWidget`, `.ShareExtension`, `.QuickLookPreview` and `.QuickLookThumbnail`, and App Group/preferences `group.au.com.bitcoininstitute.puritywallet`. Shared JavaScript selects the group per platform. Background task and user-activity identifiers follow the new app identity. Public URL schemes, native bridge module names, Electrum endpoints, and wallet serialization remain compatible.
+Android retains public identity `org.bitcoinpurity.puritywallet` and shared preference namespace `group.io.bluewallet.bluewallet`. Apple uses `au.com.bitcoininstitute.puritywallet`, extension suffixes `.Stickers`, `.MarketWidget`, `.ShareExtension`, `.QuickLookPreview` and `.QuickLookThumbnail`, and App Group/preferences `group.au.com.bitcoininstitute.puritywallet`. Shared JavaScript selects the group per platform. Background task and user-activity identifiers follow the new app identity. Public URL schemes, native bridge module names, Electrum endpoints, and wallet serialization remain compatible. Mac Catalyst builds omit the `RNBackgroundFetch` native module (REQ-021); iOS and Android keep it.
 
 ## Application identity and service compatibility
 
@@ -69,6 +69,8 @@ Wallet Details reads the existing `getUtxo(true)` complete-set contract for its 
 Multisig CI validation reconciles the existing wallet balance with transaction history using the same Electrum methods. This test-only repair does not change balance policy, RPC requirements, derivation, signing or stored wallet formats. See [wallet balance validation](../architecture/testing.md).
 
 Release-build workflows remain limited to `master` pushes/manual dispatch. Under REQ-019 CI produces unsigned Android APK and iOS archive artifacts without signing credentials or TestFlight upload. This changes build/distribution behavior only; local/manual signing, application identities, wallet APIs/storage, and native PR E2E checks remain unchanged. Unsigned artifacts are not production-signed updates.
+
+REQ-020 moves workflow execution to self-hosted Buildkite agents through Buildkite's GitHub Actions compatibility. It changes CI hosting and scope only: CI no longer runs integration or native E2E tests, which reach the live Purity network. Application APIs, storage, identities and release artifacts are unchanged.
 
 Android E2E boot preparation uses standard API 36 `am` shell commands before Detox starts. It changes no application APIs, permissions, wallet state, runtime dialog policy or test selection.
 
