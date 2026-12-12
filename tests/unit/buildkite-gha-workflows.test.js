@@ -33,6 +33,13 @@ it('references no secrets', () => {
   }
 });
 
+// buildkite-gha rejects a step whose working directory is outside the job workspace (build #40).
+it('runs every step inside the workspace', () => {
+  for (const workflow of workflows) {
+    expect(JSON.stringify(workflow)).not.toMatch(/"working-directory":"\$\{\{ runner\./);
+  }
+});
+
 // setup-xcode switches Xcode with sudo, which prompts for a password on the self-hosted Mac agent.
 it('uses the agent-selected Xcode without sudo', () => {
   for (const workflow of workflows) {

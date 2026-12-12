@@ -70,8 +70,7 @@ jobs:
           node-version: 24
 
       - name: Set npm version
-        working-directory: ${{ runner.temp }}
-        run: npm install --global npm@12.2.2
+        run: cd "$RUNNER_TEMP" && npm install --global npm@12.2.2
 
       - name: Setup Xcode Path
         run: |

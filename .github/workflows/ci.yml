@@ -27,8 +27,7 @@ jobs:
         cache: 'npm'
 
     - name: Set npm version
-      working-directory: ${{ runner.temp }}
-      run: npm install --global npm@12.2.2
+      run: cd "$RUNNER_TEMP" && npm install --global npm@12.2.2
 
     - name: Install node_modules
       run: npm ci || npm ci
@@ -52,8 +51,7 @@ jobs:
         cache: 'npm'
 
     - name: Set npm version
-      working-directory: ${{ runner.temp }}
-      run: npm install --global npm@12.2.2
+      run: cd "$RUNNER_TEMP" && npm install --global npm@12.2.2
 
     - name: Install node_modules
       run: npm ci || npm ci
