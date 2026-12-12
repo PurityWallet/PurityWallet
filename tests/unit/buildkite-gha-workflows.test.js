@@ -53,6 +53,12 @@ it.each(['build-mac-catalyst.yml', 'build-ios-release-pullrequest.yml'])('sets a
   expect(workflow.env).toEqual({ LANG: 'en_US.UTF-8', LC_ALL: 'en_US.UTF-8' });
 });
 
+// Saving the ~2.7 GB CocoaPods cache from the Mac agent timed out and failed the job after the DMG was uploaded (build #42).
+it.each(['build-mac-catalyst.yml', 'build-ios-release-pullrequest.yml'])('does not cache CocoaPods in %s', file => {
+  const workflow = workflows[workflowFiles.indexOf(`.github/workflows/${file}`)];
+  expect(JSON.stringify(workflow)).not.toMatch(/actions\/cache@/);
+});
+
 // Saving the ~2 GB npm cache to Buildkite's cache from the Mac agent timed out after the DMG was built (build #34).
 it.each(['build-mac-catalyst.yml', 'build-ios-release-pullrequest.yml'])('does not cache npm in %s', file => {
   const workflow = workflows[workflowFiles.indexOf(`.github/workflows/${file}`)];
