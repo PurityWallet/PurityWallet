@@ -104,7 +104,8 @@ const renderScreen = (
 const toSendNow = async (view: ReturnType<typeof render>) => {
   await waitFor(() => expect(view.getByText('Create')).toBeTruthy(), { timeout: 5000 });
   fireEvent.press(view.getByText('Create'));
-  await waitFor(() => expect(view.getByText('Send now')).toBeTruthy());
+  // the first transition takes longer than the 1 s default on the slowest CI agent (Buildkite build #42)
+  await waitFor(() => expect(view.getByText('Send now')).toBeTruthy(), { timeout: 5000 });
   return view.getByRole('button', { name: 'Send now' });
 };
 
