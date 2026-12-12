@@ -26,6 +26,10 @@
 		<string>match AppStore au.com.bitcoininstitute.puritywallet.Stickers</string>
 		<key>au.com.bitcoininstitute.puritywallet.MarketWidget</key>
 		<string>match AppStore au.com.bitcoininstitute.puritywallet.MarketWidget</string>
+		<key>au.com.bitcoininstitute.puritywallet.QuickLookPreview</key>
+		<string>match AppStore au.com.bitcoininstitute.puritywallet.QuickLookPreview</string>
+		<key>au.com.bitcoininstitute.puritywallet.QuickLookThumbnail</key>
+		<string>match AppStore au.com.bitcoininstitute.puritywallet.QuickLookThumbnail</string>
 	</dict>
 </dict>
 </plist>

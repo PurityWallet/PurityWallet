@@ -27,3 +27,5 @@
 - [TASK-025: Build Mac Catalyst without background fetch](TASK-025.md) — REQ-021; background fetch compiled and linked for iOS only, JavaScript no-op on Mac Catalyst.
 - [TASK-026: Embed valid React Native frameworks in Mac Catalyst builds](TASK-026.md) — REQ-022; versioned layout restored for React Native's prebuilt Mac Catalyst frameworks.
 - [TASK-027: Stop caching npm in the Mac agent workflows](TASK-027.md) — REQ-020; the npm cache save timed out on the Mac agent.
+- [TASK-028: Integrate upstream BlueWallet v8.0.4](TASK-028.md) — REQ-023; Purity requirements preserved, new Apple extensions mapped to PurityWallet identifiers.
+- [TASK-029: Hide legacy-chain purchase/accelerator entries and the iOS rate link](TASK-029.md) — REQ-024.

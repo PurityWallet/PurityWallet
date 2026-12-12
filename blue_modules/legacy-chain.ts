@@ -10,7 +10,10 @@ const API = 'https://mempool.space/api';
 const CONCURRENCY = 4;
 const MISSING_TRANSACTION = Symbol('missing transaction');
 
-async function requestJson(path: string, allowMissing = false): Promise<any> {
+type LegacyTransaction = { txid: string; vout: { value: number; scriptpubkey: string }[] };
+type LegacyOutspend = { spent: boolean };
+
+async function requestJson<T>(path: string, allowMissing = false): Promise<T | typeof MISSING_TRANSACTION> {
   const controller = new AbortController();
   let timeout: ReturnType<typeof setTimeout> | undefined;
   try {
@@ -52,13 +55,13 @@ export async function checkLegacyUtxos(utxos: readonly LegacyUtxo[]): Promise<Le
     await Promise.all(
       entries.slice(offset, offset + CONCURRENCY).map(async ([txid, coins]) => {
         try {
-          const tx = await requestJson(`/tx/${txid}`, true);
+          const tx = await requestJson<LegacyTransaction>(`/tx/${txid}`, true);
           if (tx === MISSING_TRANSACTION) {
             for (const coin of coins) results[`${coin.txid}:${coin.vout}`] = 'absent';
             return;
           }
           if (tx.txid !== txid || !Array.isArray(tx.vout)) return;
-          const outspends = await requestJson(`/tx/${txid}/outspends`);
+          const outspends = await requestJson<LegacyOutspend[]>(`/tx/${txid}/outspends`);
           if (!Array.isArray(outspends)) return;
           for (const coin of coins) {
             const output = tx.vout[coin.vout];
