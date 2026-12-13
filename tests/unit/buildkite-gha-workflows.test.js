@@ -40,6 +40,13 @@ it('runs every step inside the workspace', () => {
   }
 });
 
+// buildkite-gha runs scripts with pipefail, so `yes` killed by SIGPIPE fails the step with exit 141 (builds #38 and #47).
+it('does not pipe yes into a command', () => {
+  for (const workflow of workflows) {
+    expect(JSON.stringify(workflow)).not.toMatch(/\byes \|/);
+  }
+});
+
 // setup-xcode switches Xcode with sudo, which prompts for a password on the self-hosted Mac agent.
 it('uses the agent-selected Xcode without sudo', () => {
   for (const workflow of workflows) {

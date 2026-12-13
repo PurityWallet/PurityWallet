@@ -155,6 +155,7 @@
 - CI runs unit tests with `--testTimeout=30000`, because first component renders took over Jest's 5 s default on the slowest `purity-linux` agent (builds #18 and #23).
 - `ios/Podfile` raises `IPHONEOS_DEPLOYMENT_TARGET` below 15.6 to the app target's 15.6 in the Pods project and its targets: Xcode derives the Mac Catalyst deployment target from it through the SDK's version map, which has no iOS 15.1 entry, so Pods fell back to macOS 10.15, which Xcode 27 on the self-hosted Mac agent rejects (builds #24–#27).
 - The Mac Catalyst and unsigned iOS release workflows, which run on the self-hosted Mac agent, do not cache npm (`actions/setup-node` without `cache`): saving the ~2 GB npm cache from that agent to Buildkite's cache timed out after the Mac Catalyst DMG was built and failed the job (build #34).
+- The Android release workflow does not pipe `yes` into `sdkmanager --licenses`: `buildkite-gha` runs scripts with `pipefail`, so `yes` ending with SIGPIPE (exit 141) failed the step before the build (builds #38 and #47). `android-actions/setup-android` has already accepted the licenses.
 - Agent installation, fork-PR policy, and disabling GitHub Actions are configured outside the repository.
 
 ## REQ-021: Build Mac Catalyst without background fetch

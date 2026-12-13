@@ -1,5 +1,9 @@
 # Migration report
 
+## Android release workflow license step
+
+REQ-020 / TASK-030: the `master` release build failed in Buildkite builds #38 and #47 at `yes | sdkmanager --licenses` with exit status 141, because `buildkite-gha` runs scripts with `pipefail` and `yes` ends with SIGPIPE. The line is removed; `android-actions/setup-android` already accepts the licenses. No application, identity or artifact change. The later build steps have not yet run on the `purity-linux` agent.
+
 ## Hidden legacy-chain entries and iOS rate link
 
 REQ-024 / TASK-029 disables upstream v8.0.4's MoonPay "Buy Bitcoin" button and mempool.space accelerator entry through two flags in `blue_modules/features.ts`; the upstream components, strings and tests stay in place for re-enabling. The About rate button is limited to Android with Google services, and the iOS branch that opened BlueWallet's App Store listing is removed. No wallet data, storage, network endpoint or identity changes; nothing to migrate.
