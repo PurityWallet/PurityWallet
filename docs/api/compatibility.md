@@ -10,7 +10,7 @@ An unknown result requires a distinct replay-risk acknowledgement before signing
 
 All supported app locales provide the same seven replay-check localization keys. This changes translated presentation only; API responses and transaction/navigation contracts are unchanged.
 
-Android retains public identity `org.bitcoinpurity.puritywallet` and shared preference namespace `group.io.bluewallet.bluewallet`. Apple uses `au.com.bitcoininstitute.puritywallet`, extension suffixes `.Stickers` and `.MarketWidget`, and App Group/preferences `group.au.com.bitcoininstitute.puritywallet`. Shared JavaScript selects the group per platform. Background task and user-activity identifiers follow the new app identity. Public URL schemes, native bridge module names, Electrum endpoints, and wallet serialization remain compatible. Mac Catalyst builds omit the `RNBackgroundFetch` native module (REQ-021); iOS and Android keep it.
+Android retains public identity `org.bitcoinpurity.puritywallet` and shared preference namespace `group.io.bluewallet.bluewallet`. Apple uses `au.com.bitcoininstitute.puritywallet`, extension suffixes `.Stickers`, `.MarketWidget`, `.ShareExtension`, `.QuickLookPreview` and `.QuickLookThumbnail`, and App Group/preferences `group.au.com.bitcoininstitute.puritywallet`. Shared JavaScript selects the group per platform. Background task and user-activity identifiers follow the new app identity. Public URL schemes, native bridge module names, Electrum endpoints, and wallet serialization remain compatible. Mac Catalyst builds omit the `RNBackgroundFetch` native module (REQ-021); iOS and Android keep it.
 
 ## Application identity and service compatibility
 
@@ -76,7 +76,7 @@ Android E2E boot preparation uses standard API 36 `am` shell commands before Det
 
 E2E feature gating and offline historical hardware fixtures change tests only. No production feature, Electrum RPC/endpoint, wallet storage, seed, signing or Coinbase spendability contract changes. See REQ-013 and the E2E feature/fixture boundaries in the testing architecture.
 
-## Purity Wallet Connect (REQ-023)
+## Purity Wallet Connect (REQ-025)
 
 PurityWallet implements PWC-CORE-001 v0.2.1 and the Provider side of PWC-TRANSPORT-REMOTE-001 v0.2.0 through `@bitcoinpurity/pwc-provider-rn` 0.1.0. Messages are NIP-44 encrypted ephemeral Nostr events of kind `27180` on `wss://relay.damus.io`; the wallet answers only paired Clients. Delegator pairings fail with `DELEGATION_DISABLED`. LOCAL, BROWSER and MOBILE (`wake_url`, `return`) are not offered.
 

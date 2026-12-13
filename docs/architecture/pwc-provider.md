@@ -1,4 +1,4 @@
-# PWC Provider (REQ-023)
+# PWC Provider (REQ-025)
 
 PurityWallet embeds the Purity Wallet Connect Provider of `@bitcoinpurity/pwc-provider-rn` 0.1.0. The package is a UniFFI binding of the Rust Provider: its TypeScript layer (`Provider`, `RemoteServer`, prompts, `WalletBackend`) runs on Hermes, and its protocol logic is in prebuilt native libraries (`libpwc_provider_rn.so` per Android ABI, `pwc_provider_rn.xcframework` for iOS). The player `@ubjs/react-native` 0.31.0-8, a TurboModule with a small C++ shim and a prebuilt runtime, loads those libraries. The repository builds no Rust.
 

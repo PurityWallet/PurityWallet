@@ -9,7 +9,7 @@ const runPostInstall = ({
   projectSettings = {},
   targets = [],
   xcconfig = 'OTHER_LDFLAGS = $(inherited) -ObjC\n',
-  frameworksScript = '',
+  frameworksScript = embedFrameworksScript,
 }) => {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'puritywallet-podfile-'));
   const script = path.join(directory, 'run.rb');
@@ -121,13 +121,14 @@ it('compiles and links background fetch for iOS only', () => {
 });
 
 /* eslint-disable no-template-curly-in-string -- the shell variables of CocoaPods' embed script */
-// Neither xcframework of the PWC SDK and its player (REQ-023) has a Mac Catalyst slice: the app links them, and
+// Neither xcframework of the PWC SDK and its player (REQ-025) has a Mac Catalyst slice: the app links them, and
 // embeds them, for the iOS SDKs only.
 it('links and embeds the PWC frameworks for iOS only', () => {
   const { xcconfig, frameworksScript } = runPostInstall({
     xcconfig:
       'OTHER_LDFLAGS = $(inherited) -ObjC -l"RNCAsyncStorage" -l"UbjsReactNative" -framework "UIKit" -framework "UniffiRuntimeJsi" -framework "hermes" -framework "pwc_provider_rn"\n',
     frameworksScript:
+      embedFrameworksScript +
       'if [[ "$CONFIGURATION" == "Release" ]]; then\n' +
       '  install_framework "${PODS_XCFRAMEWORKS_BUILD_DIR}/PwcProviderRn/pwc_provider_rn.framework"\n' +
       '  install_framework "${PODS_XCFRAMEWORKS_BUILD_DIR}/UbjsReactNative/UniffiRuntimeJsi.framework"\n' +
@@ -138,7 +139,7 @@ it('links and embeds the PWC frameworks for iOS only', () => {
     'OTHER_LDFLAGS = $(inherited) -ObjC -l"RNCAsyncStorage" -framework "UIKit" -framework "hermes"\n' +
       'OTHER_LDFLAGS[sdk=iphone*] = $(inherited) -l"RNBackgroundFetch" -framework "TSBackgroundFetch" -l"UbjsReactNative" -framework "UniffiRuntimeJsi" -framework "pwc_provider_rn"\n',
   );
-  expect(frameworksScript).toBe(
+  expect(frameworksScript.slice(frameworksScript.indexOf('if [['))).toBe(
     'if [[ "$CONFIGURATION" == "Release" ]]; then\n' +
       '  [ "${EFFECTIVE_PLATFORM_NAME}" = "-maccatalyst" ] || install_framework "${PODS_XCFRAMEWORKS_BUILD_DIR}/PwcProviderRn/pwc_provider_rn.framework"\n' +
       '  [ "${EFFECTIVE_PLATFORM_NAME}" = "-maccatalyst" ] || install_framework "${PODS_XCFRAMEWORKS_BUILD_DIR}/UbjsReactNative/UniffiRuntimeJsi.framework"\n' +
@@ -203,6 +204,15 @@ const embedFramework = (script, platform) => {
     fs.writeFileSync(path.join(framework, file), file);
   }
   fs.writeFileSync(path.join(directory, 'embed.sh'), script);
+  // The embed script reaches the repair script through ${PODS_ROOT}/../.. ; macOS ditto is replaced by a merging copy.
+  const repairScript = fs.readFileSync(path.resolve(__dirname, '../../scripts/normalize-catalyst-framework.sh'), 'utf8');
+  expect(repairScript).toContain('/usr/bin/ditto "$framework/$directory" ');
+  fs.mkdirSync(path.join(directory, 'ios/Pods'), { recursive: true });
+  fs.mkdirSync(path.join(directory, 'scripts'));
+  fs.writeFileSync(
+    path.join(directory, 'scripts/normalize-catalyst-framework.sh'),
+    repairScript.replace('/usr/bin/ditto "$framework/$directory" ', 'cp -R "$framework/$directory/." '),
+  );
   fs.mkdirSync(path.join(directory, 'App.app/Frameworks'), { recursive: true });
   const result = spawnSync(
     'bash',
@@ -212,7 +222,13 @@ const embedFramework = (script, platform) => {
     {
       cwd: directory,
       encoding: 'utf8',
-      env: { ...process.env, EFFECTIVE_PLATFORM_NAME: platform, TARGET_BUILD_DIR: directory, FRAMEWORKS_FOLDER_PATH: 'App.app/Frameworks' },
+      env: {
+        ...process.env,
+        EFFECTIVE_PLATFORM_NAME: platform,
+        TARGET_BUILD_DIR: directory,
+        FRAMEWORKS_FOLDER_PATH: 'App.app/Frameworks',
+        PODS_ROOT: path.join(directory, 'ios/Pods'),
+      },
     },
   );
   const tree = listTree(path.join(directory, 'App.app/Frameworks/React.framework'));

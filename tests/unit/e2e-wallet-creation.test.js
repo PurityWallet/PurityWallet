@@ -19,8 +19,8 @@ describe('E2E default wallet creation', () => {
       console.warn = previous.warn;
       jest.dontMock('../../blue_modules/features');
     }
-    expect(runnable.skip).toHaveBeenCalledTimes(enabled ? 0 : 3);
-    expect(runnable).toHaveBeenCalledTimes(enabled ? 13 : 10);
+    expect(runnable.skip).toHaveBeenCalledTimes(enabled ? 0 : 4);
+    expect(runnable).toHaveBeenCalledTimes(enabled ? 14 : 10);
     expect(runnable.mock.calls.some(([title]) => title.includes('multisig setup from UR'))).toBe(true);
   });
 

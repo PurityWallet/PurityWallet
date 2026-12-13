@@ -7,7 +7,7 @@ PurityWallet separates its public brand from inherited compatibility identifiers
 - Canonical artwork source: `img/puritywallet-logo.png`, a blue PurityWallet-specific derivative of the Bitcoin Purity mark
 - Android application identity: `org.bitcoinpurity.puritywallet` (retained for existing APK upgrades)
 - Apple main application identity: `au.com.bitcoininstitute.puritywallet`
-- Apple extensions: `.Stickers` and `.MarketWidget`
+- Apple extensions: `.Stickers`, `.MarketWidget`, and (from upstream v8.0.4) `.ShareExtension`, `.QuickLookPreview`, `.QuickLookThumbnail`
 - Apple App Group/preference namespace: `group.au.com.bitcoininstitute.puritywallet`
 - Android preference namespace: `group.io.bluewallet.bluewallet` (retained for existing settings/widget/privacy data)
 - Compatibility boundary: URL schemes, native target/module names, wallet formats and upstream dependency coordinates remain unchanged. Notification ownership is the service migration described below.
@@ -34,11 +34,13 @@ The source configuration targets APNs topic `au.com.bitcoininstitute.puritywalle
 
 ## Donation flow
 
-The Settings Donate action routes through the existing on-chain wallet selector and `SendDetailsRoot`. A single `PURITY_WALLET_DONATION_ADDRESS` parameter supplies the recipient. The standard Send flow retains address validation, amount entry, review, signing, and broadcast responsibilities.
+The Settings Donate action routes through the existing on-chain wallet selector and `SendDetailsRoot`. The shared `SettingsContent` list receives the wallet-selector navigation from its host, so the action works from both the Settings screen and the large-screen drawer. A single `PURITY_WALLET_DONATION_ADDRESS` parameter supplies the recipient. The standard Send flow retains address validation, amount entry, review, signing, and broadcast responsibilities.
 
 ## Feature visibility
 
 Temporary product availability is controlled by `isLightningUiEnabled`. When disabled, wallet creation and Network settings omit Lightning entry points while Lightning wallet classes, routes, and persisted data remain unchanged.
+
+`isBuyBitcoinEnabled` and `isMempoolAcceleratorEnabled` (both disabled) gate upstream's MoonPay button placement and the mempool.space accelerator button/menu action, which only serve the legacy Bitcoin chain. The About rate button is rendered only on Android with Google services.
 
 ## Public version
 

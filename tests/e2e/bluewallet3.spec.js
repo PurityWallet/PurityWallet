@@ -5,7 +5,6 @@ import {
   hashIt,
   helperDeleteWallet,
   scanText,
-  scrollUpOnHomeScreen,
   tapHeaderMenuItem,
   waitForId,
   waitForKeyboardToClose,
@@ -49,7 +48,6 @@ describe('BlueWallet UI Tests - import Watch-only wallet (zpub)', () => {
     await scanText('zpub6s2EvLxwvDpaHNVP5vfordTyi8cH1fR8usmEjz7RsSQjfTTGU2qA5VEcEyYYBxpZAyBarJoTraB4VRJKVz97Au9jRNYfLAeeHC5UnRZbz8Y');
     await waitForText('OK');
     await dismissAlertByText('OK');
-    await scrollUpOnHomeScreen();
     await element(by.text('Imported Watch-only')).tap();
     await waitForId('WalletBalance');
     await expect(element(by.id('WalletBalance'))).toHaveText('0');
@@ -57,7 +55,8 @@ describe('BlueWallet UI Tests - import Watch-only wallet (zpub)', () => {
     await element(by.id('ReceiveButton')).tap();
     await expect(element(by.id('BitcoinAddressQRCode'))).toBeVisible();
     await expect(element(by.label('bc1q8tart7tv6da6ylqauf2fde23vwgpsakxznkf7c'))).toBeVisible();
-    await element(by.id('SetCustomAmountButton')).tap();
+    await element(by.id('ReceiveMoreOptionsButton')).tap();
+    await element(by.id('ReceiveWithAmountOption')).tap();
     await element(by.id('BitcoinAmountInput')).replaceText('1');
     await element(by.id('CustomAmountDescription')).typeText('Test');
     await element(by.id('CustomAmountDescription')).tapReturnKey();
@@ -109,7 +108,6 @@ describe('BlueWallet UI Tests - import Watch-only wallet (zpub)', () => {
     await goBack();
     await goBack();
     await goBack();
-    await scrollUpOnHomeScreen(); // on the ios we need to scroll up to the wallet list
 
     await helperDeleteWallet('Imported Watch-only');
 

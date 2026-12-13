@@ -5,12 +5,12 @@ import RNFS from 'react-native-fs';
 import Realm from 'realm';
 import { sha256 as _sha256 } from '@noble/hashes/sha256';
 import { getCoinbaseStatus } from '../class/utxo-spendability';
-import type { CreateTransactionUtxo } from '../class/wallets/types';
 
 import type { LegacyWallet as LegacyWalletT } from '../class/wallets/legacy-wallet';
 import type { SegwitBech32Wallet as SegwitBech32WalletT } from '../class/wallets/segwit-bech32-wallet';
 import type { SegwitP2SHWallet as SegwitP2SHWalletT } from '../class/wallets/segwit-p2sh-wallet';
 import type { TaprootWallet as TaprootWalletT } from '../class/wallets/taproot-wallet';
+import type { CreateTransactionUtxo, TransactionInput, TransactionOutput, Utxo } from '../class/wallets/types';
 import presentAlert from '../components/Alert';
 import loc from '../loc';
 import { GROUP_IO_BLUEWALLET } from './currency';
@@ -18,20 +18,11 @@ import { ElectrumServerItem } from '../screen/settings/ElectrumSettings';
 import { triggerWarningHapticFeedback } from './hapticFeedback';
 import { AlertButton } from 'react-native';
 import { uint8ArrayToHex, stringToUint8Array, hexToUint8Array } from './uint8array-extras/index';
+import { errorMessage } from '../helpers/errorMessage';
 
 const ElectrumClient = require('electrum-client');
 const net = require('net');
 const tls = require('tls');
-
-type Utxo = {
-  height: number;
-  value: number;
-  address: string;
-  txid: string;
-  vout: number;
-  wif?: string;
-  isCoinbase?: boolean;
-};
 
 export type ElectrumTransaction = {
   txid: string;
@@ -41,26 +32,9 @@ export type ElectrumTransaction = {
   vsize: number;
   weight: number;
   locktime: number;
-  vin: {
-    txid: string;
-    vout: number;
-    scriptSig: { asm: string; hex: string };
-    txinwitness: string[];
-    sequence: number;
-    addresses?: string[];
-    value?: number;
-  }[];
-  vout: {
-    value: number;
-    n: number;
-    scriptPubKey: {
-      asm: string;
-      hex: string;
-      reqSigs: number;
-      type: string;
-      addresses: string[];
-    };
-  }[];
+  fee?: number;
+  vin: TransactionInput[];
+  vout: TransactionOutput[];
   // Confirmation-only fields: absent on mempool (unconfirmed) responses.
   blockhash?: string;
   confirmations?: number;
@@ -100,6 +74,50 @@ export const suggestedServers: Peer[] = hardcodedPeers.map(peer => ({
 let mainClient: typeof ElectrumClient | undefined;
 let serverName: string | false = false;
 let disableBatching: boolean = false;
+
+let batchingDisabledByLimit = false;
+let pendingBatchRequests = 0;
+let batchLimitRetryBudget = 0;
+
+function isBatchLimitError(error: unknown): boolean {
+  return !!error && typeof error === 'object' && 'message' in error && error.message === 'Batch limit exceeded';
+}
+
+function disableBatchingOnLimit(error: unknown): void {
+  if (!isBatchLimitError(error)) throw error;
+  if (!batchingDisabledByLimit) {
+    // A null-id response rejects every queued call, although other rejected
+    // batches can still have error frames in flight on this connection.
+    batchLimitRetryBudget = pendingBatchRequests;
+    batchingDisabledByLimit = true;
+  }
+  disableBatching = true;
+}
+
+async function requestBatch<T>(request: () => T): Promise<Awaited<T>> {
+  const client = mainClient;
+  pendingBatchRequests++;
+  try {
+    return await request();
+  } catch (error) {
+    if (mainClient !== client) throw error;
+    disableBatchingOnLimit(error);
+    throw error;
+  } finally {
+    if (mainClient === client) pendingBatchRequests--;
+  }
+}
+
+async function requestSingle<T>(request: () => T): Promise<Awaited<T>> {
+  const client = mainClient;
+  for (let retries = 0; ; retries++) {
+    try {
+      return await request();
+    } catch (error) {
+      if (mainClient !== client || !isBatchLimitError(error) || retries >= batchLimitRetryBudget) throw error;
+    }
+  }
+}
 let currentPeerIndex = hardcodedPeers.findIndex(peer => peer.host === defaultPeer.host && peer.ssl === defaultPeer.ssl);
 if (currentPeerIndex < 0) currentPeerIndex = 0;
 let latestBlock: { height: number; time: number } | { height: undefined; time: undefined } = { height: undefined, time: undefined };
@@ -226,6 +244,11 @@ let disconnectGeneration = 0;
 const txhashHeightCache: Record<string, number> = {};
 let _realm: Realm | undefined;
 
+type TCacheRow = {
+  cache_key: string;
+  cache_value: string;
+};
+
 function bitcoinjs_crypto_sha256(buffer: Uint8Array): Uint8Array {
   return _sha256(buffer);
 }
@@ -239,7 +262,7 @@ async function _getRealm() {
   const encryptionKey = Int8Array.from(buf);
   const path = `${cacheFolderPath}/electrumcache.realm`; // Use cache folder path
 
-  const schema = [
+  const schema: Realm.ObjectSchema[] = [
     {
       name: 'Cache',
       primaryKey: 'cache_key',
@@ -250,7 +273,6 @@ async function _getRealm() {
     },
   ];
 
-  // @ts-ignore schema doesn't match Realm's schema type
   _realm = await Realm.open({
     schema,
     path,
@@ -432,6 +454,8 @@ async function attemptConnectOnce(): Promise<{ ok: boolean; peer: Peer }> {
   try {
     console.log('[electrum] begin connection:', JSON.stringify(usingPeer));
     const client = new ElectrumClient(net, tls, usingPeer.ssl || usingPeer.tcp, usingPeer.host, usingPeer.ssl ? 'tls' : 'tcp');
+    pendingBatchRequests = 0;
+    batchLimitRetryBudget = 0;
     mainClient = client;
     invalidateSpendability();
     client.subscribe?.on('blockchain.headers.subscribe', (headers: SpendabilityHeader[]) => {
@@ -468,6 +492,8 @@ async function attemptConnectOnce(): Promise<{ ok: boolean; peer: Peer }> {
     if (ver && ver[0]) {
       console.log('[electrum] connected to ', ver);
       serverName = ver[0];
+      disableBatching = false;
+      batchingDisabledByLimit = false;
       if (ver[0].startsWith('ElectrumPersonalServer') || ver[0].startsWith('electrs') || ver[0].startsWith('Fulcrum')) {
         disableBatching = true;
         const [electrumImplementation, electrumVersion] = ver[0].split(' ');
@@ -624,8 +650,11 @@ export async function ensureConnected(opts: EnsureConnectedOptions = {}): Promis
 
       setConnectionState('disconnected');
       if (ensureInFlightShowAlert) {
+        // Wait until the async disabled-preference check has completed and the alert has actually
+        // been presented. Coalesced refresh callers may need to register dismissal work before
+        // this ensureConnected() promise resolves.
         // eslint-disable-next-line @typescript-eslint/no-use-before-define -- defined later in file
-        presentNetworkErrorAlert(lastPeer);
+        await presentNetworkErrorAlert(lastPeer);
       }
       return false;
     } finally {
@@ -706,7 +735,7 @@ async function presentNetworkErrorAlert(usingPeer?: Peer, allowRepeat = false) {
     return;
   }
 
-  presentAlert({
+  await presentAlert({
     allowRepeat,
     title: loc.errors.network,
     message: loc.formatString(
@@ -726,15 +755,14 @@ async function presentNetworkErrorAlert(usingPeer?: Peer, allowRepeat = false) {
       },
       {
         text: loc.settings.electrum_reset,
-        onPress: () => {
-          presentResetToDefaultsAlert().then(result => {
-            if (result) {
-              forceDisconnect();
-              setTimeout(() => {
-                ensureConnected({ showAlertOnFailure: true }).catch(() => {});
-              }, 500);
-            }
-          });
+        onPress: async () => {
+          const result = await presentResetToDefaultsAlert();
+          if (result) {
+            forceDisconnect();
+            setTimeout(() => {
+              ensureConnected({ showAlertOnFailure: true }).catch(() => {});
+            }, 500);
+          }
         },
         style: 'destructive',
       },
@@ -973,71 +1001,6 @@ export function txhexToElectrumTransaction(txhex: string): ElectrumTransactionWi
   return ret;
 }
 
-export const getTransactionsFullByAddress = async (address: string): Promise<ElectrumTransaction[]> => {
-  const txs = await getTransactionsByAddress(address);
-  const ret: ElectrumTransaction[] = [];
-  for (const tx of txs) {
-    let full;
-    try {
-      full = await mainClient.blockchainTransaction_get(tx.tx_hash, true);
-    } catch (error: any) {
-      if (String(error?.message ?? error).startsWith('verbose transactions are currently unsupported')) {
-        // apparently, stupid esplora instead of returning txhex when it cant return verbose tx started
-        // throwing a proper exception. lets fetch txhex manually and decode on our end
-        const txhex = await mainClient.blockchainTransaction_get(tx.tx_hash, false);
-        full = txhexToElectrumTransaction(txhex);
-      } else {
-        // nope, its something else
-        throw new Error(String(error?.message ?? error));
-      }
-    }
-    full.address = address;
-    for (const input of full.vin) {
-      // now we need to fetch previous TX where this VIN became an output, so we can see its amount
-      let prevTxForVin;
-      try {
-        prevTxForVin = await mainClient.blockchainTransaction_get(input.txid, true);
-      } catch (error: any) {
-        if (String(error?.message ?? error).startsWith('verbose transactions are currently unsupported')) {
-          // apparently, stupid esplora instead of returning txhex when it cant return verbose tx started
-          // throwing a proper exception. lets fetch txhex manually and decode on our end
-          const txhex = await mainClient.blockchainTransaction_get(input.txid, false);
-          prevTxForVin = txhexToElectrumTransaction(txhex);
-        } else {
-          // nope, its something else
-          throw new Error(String(error?.message ?? error));
-        }
-      }
-      if (prevTxForVin && prevTxForVin.vout && prevTxForVin.vout[input.vout]) {
-        input.value = prevTxForVin.vout[input.vout].value;
-        // also, we extract destination address from prev output:
-        if (prevTxForVin.vout[input.vout].scriptPubKey && prevTxForVin.vout[input.vout].scriptPubKey.addresses) {
-          input.addresses = prevTxForVin.vout[input.vout].scriptPubKey.addresses;
-        }
-        // in bitcoin core 22.0.0+ they removed `.addresses` and replaced it with plain `.address`:
-        if (prevTxForVin.vout[input.vout]?.scriptPubKey?.address) {
-          input.addresses = [prevTxForVin.vout[input.vout].scriptPubKey.address];
-        }
-      }
-    }
-
-    for (const output of full.vout) {
-      if (output?.scriptPubKey && output.scriptPubKey.addresses) output.addresses = output.scriptPubKey.addresses;
-      // in bitcoin core 22.0.0+ they removed `.addresses` and replaced it with plain `.address`:
-      if (output?.scriptPubKey?.address) output.addresses = [output.scriptPubKey.address];
-    }
-    full.inputs = full.vin;
-    full.outputs = full.vout;
-    delete full.vin;
-    delete full.vout;
-    delete full.hex; // compact
-    delete full.hash; // compact
-    ret.push(full);
-  }
-
-  return ret;
-};
-
 type MultiGetBalanceResponse = {
   balance: number;
   unconfirmed_balance: number;
@@ -1054,7 +1017,7 @@ export const multiGetBalanceByAddress = async (addresses: string[], batchsize: n
 
   const chunks = splitIntoChunks(addresses, batchsize);
   for (const chunk of chunks) {
-    const scripthashes = [];
+    const scripthashes: string[] = [];
     const scripthash2addr: Record<string, string> = {};
     for (const addr of chunk) {
       const script = bitcoin.address.toOutputScript(addr);
@@ -1070,7 +1033,7 @@ export const multiGetBalanceByAddress = async (addresses: string[], batchsize: n
       const promises = [];
       const index2scripthash: Record<number, string> = {};
       for (let promiseIndex = 0; promiseIndex < scripthashes.length; promiseIndex++) {
-        promises.push(mainClient.blockchainScripthash_getBalance(scripthashes[promiseIndex]));
+        promises.push(requestSingle(() => mainClient.blockchainScripthash_getBalance(scripthashes[promiseIndex])));
         index2scripthash[promiseIndex] = scripthashes[promiseIndex];
       }
       const promiseResults = await Promise.all(promises);
@@ -1078,7 +1041,12 @@ export const multiGetBalanceByAddress = async (addresses: string[], batchsize: n
         balances.push({ result: promiseResults[resultIndex], param: index2scripthash[resultIndex] });
       }
     } else {
-      balances = await mainClient.blockchainScripthash_getBalanceBatch(scripthashes);
+      try {
+        balances = await requestBatch(() => mainClient.blockchainScripthash_getBalanceBatch(scripthashes));
+      } catch (error) {
+        if (!isBatchLimitError(error)) throw error;
+        return multiGetBalanceByAddress(addresses, batchsize);
+      }
     }
 
     for (const bal of balances) {
@@ -1092,15 +1060,23 @@ export const multiGetBalanceByAddress = async (addresses: string[], batchsize: n
   return ret;
 };
 
+/** raw row of blockchain.scripthash.listunspent */
+type ElectrumUnspent = {
+  tx_hash: string;
+  tx_pos: number;
+  height: number;
+  value: number;
+};
+
 export const multiGetUtxoByAddress = async function (addresses: string[], batchsize: number = 100): Promise<Record<string, Utxo[]>> {
   if (!mainClient) throw new Error('Electrum client is not connected');
   await refreshSpendabilityTip();
   const snapshot = spendabilityHeader;
-  const ret: Record<string, any> = {};
+  const ret: Record<string, Utxo[]> = {};
 
   const chunks = splitIntoChunks(addresses, batchsize);
   for (const chunk of chunks) {
-    const scripthashes = [];
+    const scripthashes: string[] = [];
     const scripthash2addr: Record<string, string> = {};
     for (const addr of chunk) {
       const script = bitcoin.address.toOutputScript(addr);
@@ -1110,26 +1086,37 @@ export const multiGetUtxoByAddress = async function (addresses: string[], batchs
       scripthash2addr[reversedHash] = addr;
     }
 
-    let results = [];
+    let results: { param: string; result: ElectrumUnspent[] }[] = [];
 
-    if (disableBatching) {
+    if (disableBatching && batchingDisabledByLimit) {
+      results = await Promise.all(
+        scripthashes.map(async param => ({
+          result: await requestSingle(() => mainClient.blockchainScripthash_listunspent(param)),
+          param,
+        })),
+      );
+    } else if (disableBatching) {
       // ElectrumPersonalServer doesnt support `blockchain.scripthash.listunspent`
       // electrs OTOH supports it, but we dont know it we are currently connected to it or to EPS
       // so it is pretty safe to do nothing, as caller can derive UTXO from stored transactions
     } else {
-      results = await mainClient.blockchainScripthash_listunspentBatch(scripthashes);
+      try {
+        results = await requestBatch(() => mainClient.blockchainScripthash_listunspentBatch(scripthashes));
+      } catch (error) {
+        if (!isBatchLimitError(error)) throw error;
+        return multiGetUtxoByAddress(addresses, batchsize);
+      }
     }
 
     for (const utxos of results) {
-      ret[scripthash2addr[utxos.param]] = utxos.result;
-      for (const utxo of ret[scripthash2addr[utxos.param]]) {
-        utxo.address = scripthash2addr[utxos.param];
-        utxo.txid = utxo.tx_hash;
-        utxo.vout = utxo.tx_pos;
-        delete utxo.tx_pos;
-        delete utxo.tx_hash;
-        delete utxo.isCoinbase;
-      }
+      const address = scripthash2addr[utxos.param];
+      ret[address] = utxos.result.map(u => ({
+        address,
+        txid: u.tx_hash,
+        vout: u.tx_pos,
+        height: u.height,
+        value: u.value,
+      }));
     }
   }
 
@@ -1155,7 +1142,7 @@ export const multiGetHistoryByAddress = async function (
 
   const chunks = splitIntoChunks(addresses, batchsize);
   for (const chunk of chunks) {
-    const scripthashes = [];
+    const scripthashes: string[] = [];
     const scripthash2addr: Record<string, string> = {};
     for (const addr of chunk) {
       const script = bitcoin.address.toOutputScript(addr);
@@ -1172,14 +1159,19 @@ export const multiGetHistoryByAddress = async function (
       const index2scripthash: Record<number, string> = {};
       for (let promiseIndex = 0; promiseIndex < scripthashes.length; promiseIndex++) {
         index2scripthash[promiseIndex] = scripthashes[promiseIndex];
-        promises.push(mainClient.blockchainScripthash_getHistory(scripthashes[promiseIndex]));
+        promises.push(requestSingle(() => mainClient.blockchainScripthash_getHistory(scripthashes[promiseIndex])));
       }
       const histories = await Promise.all(promises);
       for (let historyIndex = 0; historyIndex < histories.length; historyIndex++) {
         results.push({ result: histories[historyIndex], param: index2scripthash[historyIndex] });
       }
     } else {
-      results = await mainClient.blockchainScripthash_getHistoryBatch(scripthashes);
+      try {
+        results = await requestBatch(() => mainClient.blockchainScripthash_getHistoryBatch(scripthashes));
+      } catch (error) {
+        if (!isBatchLimitError(error)) throw error;
+        return multiGetHistoryByAddress(addresses, batchsize);
+      }
     }
 
     for (const history of results) {
@@ -1218,10 +1210,10 @@ export async function multiGetTransactionByTxid<T extends boolean>(
   const cacheKeySuffix = verbose ? '_verbose' : '_non_verbose';
   const keysCacheMiss = [];
   for (const txid of txids) {
-    const jsonString = realm.objectForPrimaryKey('Cache', txid + cacheKeySuffix); // search for a realm object with a primary key
+    const jsonString = realm.objectForPrimaryKey<TCacheRow>('Cache', txid + cacheKeySuffix); // search for a realm object with a primary key
     if (jsonString && jsonString.cache_value) {
       try {
-        ret[txid] = JSON.parse(jsonString.cache_value as string);
+        ret[txid] = JSON.parse(jsonString.cache_value);
         const cached = ret[txid];
         const txhex = typeof cached === 'string' ? cached : (cached as ElectrumTransactionWithHex)?.hex;
         if (!verbose && (typeof cached !== 'string' || getCoinbaseStatus({ txid, txhex: cached }) === undefined)) {
@@ -1258,7 +1250,7 @@ export async function multiGetTransactionByTxid<T extends boolean>(
         for (let promiseIndex = 0; promiseIndex < chunk.length; promiseIndex++) {
           const txid = chunk[promiseIndex];
           index2txid[promiseIndex] = txid;
-          promises.push(mainClient.blockchainTransaction_get(txid, verbose));
+          promises.push(requestSingle(() => mainClient.blockchainTransaction_get(txid, verbose)));
         }
 
         const transactionResults = await Promise.all(promises);
@@ -1272,15 +1264,17 @@ export async function multiGetTransactionByTxid<T extends boolean>(
           const txid = index2txid[resultIndex];
           results.push({ result: tx, param: txid });
         }
-      } catch (error: any) {
-        if (String(error?.message ?? error).startsWith('verbose transactions are currently unsupported')) {
+      } catch (error) {
+        if (isBatchLimitError(error)) throw error;
+        if (errorMessage(error).startsWith('verbose transactions are currently unsupported')) {
           // electrs-esplora. cant use verbose, so fetching txs one by one and decoding locally
           for (const txid of chunk) {
             try {
-              let tx = await mainClient.blockchainTransaction_get(txid, false);
+              let tx = await requestSingle(() => mainClient.blockchainTransaction_get(txid, false));
               tx = txhexToElectrumTransaction(tx);
               results.push({ result: tx, param: txid });
             } catch (err) {
+              if (isBatchLimitError(err)) throw err;
               console.log('[electrum]', err);
             }
           }
@@ -1289,7 +1283,7 @@ export async function multiGetTransactionByTxid<T extends boolean>(
           // fail and only non-tracked by EPS transactions will be omitted
           for (const txid of chunk) {
             try {
-              let tx = await mainClient.blockchainTransaction_get(txid, verbose);
+              let tx = await requestSingle(() => mainClient.blockchainTransaction_get(txid, verbose));
               if (typeof tx === 'string' && verbose) {
                 // apparently electrum server (EPS?) didnt recognize VERBOSE parameter, and  sent us plain txhex instead of decoded tx.
                 // lets decode it manually on our end then:
@@ -1297,28 +1291,34 @@ export async function multiGetTransactionByTxid<T extends boolean>(
               }
               results.push({ result: tx, param: txid });
             } catch (err) {
+              if (isBatchLimitError(err)) throw err;
               console.log('[electrum]', err);
             }
           }
         }
       }
     } else {
-      results = await mainClient.blockchainTransaction_getBatch(chunk, verbose);
+      try {
+        results = await requestBatch(() => mainClient.blockchainTransaction_getBatch(chunk, verbose));
+      } catch (error) {
+        if (!isBatchLimitError(error)) throw error;
+        return Object.assign(ret, await multiGetTransactionByTxid(txids, verbose, batchsize));
+      }
     }
 
     for (const txdata of results) {
       if (txdata.error && txdata.error.code === -32600) {
         // response too large
         // lets do single call, that should go through okay:
-        txdata.result = await mainClient.blockchainTransaction_get(txdata.param, false);
-        // since we used VERBOSE=false, server sent us plain txhex which we must decode on our end:
+        txdata.result = await requestSingle(() => mainClient.blockchainTransaction_get(txdata.param, false));
+        // Decode the raw fallback only when the caller requested a verbose transaction.
         if (verbose) txdata.result = txhexToElectrumTransaction(txdata.result);
       }
       const txhex = typeof txdata.result === 'string' ? txdata.result : txdata.result?.hex;
       if (txhex) getCoinbaseStatus({ txid: txdata.param, txhex });
       ret[txdata.param] = txdata.result;
-      // @ts-ignore: hex property
-      if (ret[txdata.param]) delete ret[txdata.param].hex; // compact
+      const tx: Partial<ElectrumTransactionWithHex> | string | undefined = ret[txdata.param];
+      if (tx && typeof tx !== 'string') delete tx.hex; // compact
     }
   }
 
@@ -1327,7 +1327,6 @@ export async function multiGetTransactionByTxid<T extends boolean>(
     const tx = ret[txid];
     if (typeof tx === 'string') continue;
     for (const vout of tx?.vout ?? []) {
-      // @ts-ignore: address is not in type definition
       if (vout?.scriptPubKey?.address) vout.scriptPubKey.addresses = [vout.scriptPubKey.address];
     }
   }
@@ -1349,7 +1348,7 @@ export async function multiGetTransactionByTxid<T extends boolean>(
           {
             cache_key: txid + cacheKeySuffix,
             cache_value: JSON.stringify(ret[txid]),
-          },
+          } satisfies TCacheRow,
           Realm.UpdateMode.Modified,
         );
       }
@@ -1400,6 +1399,24 @@ export function prepareUtxos(utxos: Omit<CreateTransactionUtxo, 'wif'>[]): Promi
   const pending = utxoPreparation.then(() => classifyUtxos(utxos));
   utxoPreparation = pending.catch(() => {});
   return pending;
+}
+
+/**
+ * Removes cached raw txhexes (non-verbose) of these txids, so next time they are fetched from the server. Used when a
+ * cached copy fails verification (e.g. it was saved while connected to a malicious server)
+ */
+export async function forgetCachedTransactions(txids: string[]) {
+  try {
+    const realm = await _getRealm();
+    realm.write(() => {
+      for (const txid of txids) {
+        const cached = realm.objectForPrimaryKey('Cache', txid + '_non_verbose');
+        if (cached) realm.delete(cached);
+      }
+    });
+  } catch (writeError) {
+    console.error('[electrum] Failed to forget transaction cache:', writeError);
+  }
 }
 
 // Returns the value at a given percentile in a sorted numeric array.
@@ -1522,9 +1539,9 @@ export const broadcastV2 = async function (hex: string): Promise<string> {
   if (!mainClient) throw new Error('Electrum client is not connected');
   try {
     return await mainClient.blockchainTransaction_broadcast(hex);
-  } catch (error: any) {
+  } catch (error) {
     // electrum-client rejects JSON-RPC errors as `{ code, message }`, not Error
-    throw new Error(error?.message || String(error));
+    throw new Error(errorMessage(error) || String(error));
   }
 };
 
@@ -1739,8 +1756,8 @@ export async function getBlockTimestamps(heights: number[]): Promise<Record<numb
   return result;
 }
 
-const splitIntoChunks = function (arr: any[], chunkSize: number) {
-  const groups = [];
+const splitIntoChunks = function <T>(arr: T[], chunkSize: number): T[][] {
+  const groups: T[][] = [];
   let i;
   for (i = 0; i < arr.length; i += chunkSize) {
     groups.push(arr.slice(i, i + chunkSize));

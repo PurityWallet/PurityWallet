@@ -34,6 +34,8 @@ import { HDAezeedWallet } from './wallets/hd-aezeed-wallet';
 import { HDLegacyBreadwalletWallet } from './wallets/hd-legacy-breadwallet-wallet';
 import { HDLegacyP2PKHWallet } from './wallets/hd-legacy-p2pkh-wallet';
 import { HDSegwitBech32Wallet } from './wallets/hd-segwit-bech32-wallet';
+import { HDSegwitElectrumSeedP2WPKHWallet } from './wallets/hd-segwit-electrum-seed-p2wpkh-wallet';
+import { SLIP39SegwitBech32Wallet } from './wallets/slip39-wallets';
 import { CreateTransactionUtxo, Transaction, TWallet, Utxo } from './wallets/types';
 
 const ECPair = ECPairFactory(ecc);
@@ -51,7 +53,12 @@ const METHODS = [
   'transaction.broadcast',
 ];
 
-type EligibleWallet = HDSegwitBech32Wallet | HDAezeedWallet | HDLegacyP2PKHWallet;
+type EligibleWallet =
+  | HDSegwitBech32Wallet
+  | HDSegwitElectrumSeedP2WPKHWallet
+  | SLIP39SegwitBech32Wallet
+  | HDAezeedWallet
+  | HDLegacyP2PKHWallet;
 type Account = { wallet: EligibleWallet; walletId: string; accountId: string; scriptType: ScriptType };
 type Category = 'spendable' | 'locked' | 'immature' | 'none';
 type TransactionInput = Transaction['inputs'][number];
@@ -136,7 +143,8 @@ export class PwcWalletBackend implements WalletBackend {
   async balance(accountId: string, reserved: OutPoint[]): Promise<Balance> {
     const { wallet } = this.find(accountId);
     if (wallet.getLastTxFetch() === 0) throw new PwcError('SYNC_INCOMPLETE', 'The wallet has not synchronized yet');
-    const owned = (input: TransactionInput) => wallet.weOwnAddress(inputAddress(input) ?? '');
+    const owned = (input: TransactionInput): input is TransactionInput & { txid: string } =>
+      !!input.txid && wallet.weOwnAddress(inputAddress(input) ?? '');
     const unconfirmed = new Map(
       this.transactionList(wallet)
         .filter(tx => !tx.confirmations)
