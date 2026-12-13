@@ -60,14 +60,17 @@ jobs:
 
       - name: Print Commit Details
         run: |
-          echo "Commit Message: ${{ env.LATEST_COMMIT_MESSAGE }}"
-          echo "Branch Name: ${{ env.CURRENT_BRANCH }}"
+          printf 'Commit Message: %s\n' "$LATEST_COMMIT_MESSAGE"
+          printf 'Branch Name: %s\n' "$CURRENT_BRANCH"
 
       - name: Specify Node.js Version
         uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           token: ''
           node-version: 24
+
+      - name: Set npm version
+        run: cd "$RUNNER_TEMP" && npm install --global npm@12.2.2
 
       - name: Setup Xcode Path
         run: |
@@ -181,10 +184,10 @@ jobs:
           echo -e "\033[1;34m======================================================\033[0m"
 
       - name: Set Up Ruby
-        uses: ruby/setup-ruby@95ef2b042f9d7a56d8268cba8559e2842e2ad01b # v1.321.0
+        uses: ruby/setup-ruby@651ff0d62c5c79bed6d53ec518387aae20e72c1a # v1.329.0
         with:
           token: ''
-          ruby-version: 3.4.10
+          ruby-version: 3.4.11
 
       - name: System Debug Information
         run: |
@@ -220,17 +223,6 @@ jobs:
 
       - name: Install Node Modules
         run: npm ci --omit=dev --yes
-
-      - name: Cache CocoaPods
-        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
-        with:
-          path: |
-            ios/Pods
-            ~/Library/Caches/CocoaPods
-            ~/.cocoapods/repos
-          key: ${{ runner.os }}-pods-ios-release-${{ hashFiles('ios/Podfile.lock') }}
-          restore-keys: |
-            ${{ runner.os }}-pods-ios-release-
 
       - name: Install CocoaPods Dependencies
         env:
@@ -339,7 +331,7 @@ jobs:
 
       - name: Upload Build Logs
         if: always()
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: build_logs
           path: ./ios/build_logs/
@@ -347,7 +339,7 @@ jobs:
 
       - name: Upload Unsigned iOS Archive
         if: success()
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: unsigned-ios-archive
           path: ${{ steps.build_app.outputs.archive_path }}

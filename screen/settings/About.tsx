@@ -16,6 +16,7 @@ import { SettingsSection, SettingsListItem } from '../../components/SettingsSect
 import { useTheme } from '../../components/themes';
 import { useSettings } from '../../hooks/context/useSettings';
 import loc, { formatStringAddTwoWhiteSpaces } from '../../loc';
+import { errorMessage } from '../../helpers/errorMessage';
 
 const branch = require('../../current-branch.json');
 
@@ -50,13 +51,9 @@ const About: React.FC = () => {
 
   const handleOnRatePress = useCallback(async () => {
     try {
-      if (Platform.OS === 'ios') {
-        await Linking.openURL('https://itunes.apple.com/app/bluewallet-bitcoin-wallet/id1376878040');
-      } else {
-        await Linking.openURL('https://play.google.com/store/apps/details?id=org.bitcoinpurity.puritywallet');
-      }
-    } catch (error: any) {
-      console.error('Rate app failed:', error.message);
+      await Linking.openURL('https://play.google.com/store/apps/details?id=org.bitcoinpurity.puritywallet');
+    } catch (error) {
+      console.error('Rate app failed:', errorMessage(error));
     }
   }, []);
 
@@ -85,7 +82,7 @@ const About: React.FC = () => {
         <Text style={[styles.textBackup, { color: colors.alternativeTextColor }]}>
           {formatStringAddTwoWhiteSpaces(loc.settings.about_backup)}
         </Text>
-        {((Platform.OS === 'android' && hasGmsSync()) || Platform.OS !== 'android') && (
+        {Platform.OS === 'android' && hasGmsSync() && (
           <View style={styles.headerButton}>
             <Button onPress={handleOnRatePress} title={loc.settings.about_review + ' ⭐🙏'} />
           </View>
@@ -138,9 +135,6 @@ const About: React.FC = () => {
       <View style={styles.footerContainer}>
         <Text style={[styles.footerText, { color: colors.alternativeTextColor }]}>
           {getApplicationName()} ver {getVersion()} (build {getBuildNumber() + ' ' + branch})
-        </Text>
-        <Text style={[styles.footerText, { color: colors.alternativeTextColor }]}>
-          {new Date(Number(getBuildNumber()) * 1000).toUTCString()}
         </Text>
         <Text style={[styles.footerText, { color: colors.alternativeTextColor }]}>{getBundleId()}</Text>
         <Text style={[styles.footerText, { color: colors.alternativeTextColor }]}>Unique ID: {getUniqueIdSync()}</Text>

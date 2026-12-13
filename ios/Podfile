@@ -70,40 +70,19 @@ post_install do |installer|
   # Fix: remove RCTDeprecation -fmodule-map-file from the consumer xcconfigs
   # so the import resolves as a plain textual include via HEADER_SEARCH_PATHS.
   # No code uses @import RCTDeprecation, so this is safe.
-  # React Native 0.85.3's prebuilt React and ReactNativeDependencies Mac Catalyst frameworks hold copies instead of the
-  # Versions/Current, binary and Resources symlinks and keep resource bundles at the framework root, so codesign
-  # rejects them ("bundle format is ambiguous"). Restore the versioned layout after the embed script copies them.
-  normalize_catalyst_framework = <<~'SH'
-    normalize_catalyst_framework()
-    {
-      local framework="$1"
-      local name
-      name="$(basename -s .framework "${framework}")"
-      if [ "${EFFECTIVE_PLATFORM_NAME}" != "-maccatalyst" ] || [ ! -d "${framework}/Versions/A" ] || [ -L "${framework}/Versions/Current" ]; then
-        return
-      fi
-      for item in "${framework}"/*; do
-        case "${item}" in
-          */Versions) ;;
-          *.bundle) mv "${item}" "${framework}/Versions/A/Resources/" ;;
-          *) rm -rf "${item}" ;;
-        esac
-      done
-      rm -rf "${framework}/Versions/Current"
-      ln -s A "${framework}/Versions/Current"
-      ln -s "Versions/Current/${name}" "${framework}/${name}"
-      ln -s Versions/Current/Resources "${framework}/Resources"
-    }
-
-  SH
   installer.generated_aggregate_targets.each do |aggregate_target|
-    script_path = aggregate_target.embed_frameworks_script_path
-    script = File.read(script_path)
-    script.sub!("# Copies and strips a vendored framework\n") { |comment| normalize_catalyst_framework + comment }
-    script.sub!(/^  rsync .*"\$\{source\}" "\$\{destination\}"\n/) do |rsync|
-      rsync + %(  normalize_catalyst_framework "${destination}/$(basename "${source}")"\n)
+    # Repair versioned Catalyst frameworks in the build output before signing.
+    # Run after rsync and before stripping so the canonical binary is stripped.
+    frameworks_script = aggregate_target.embed_frameworks_script_path
+    if File.exist?(frameworks_script)
+      content = File.read(frameworks_script)
+      marker = '  local basename'
+      repair = '  /bin/bash "${PODS_ROOT}/../../scripts/normalize-catalyst-framework.sh" "${destination}/$(basename "$1")"'
+      unless content.include?(repair)
+        raise 'CocoaPods framework embedding script changed' unless content.include?(marker)
+        File.write(frameworks_script, content.sub(marker, "#{repair}\n\n#{marker}"))
+      end
     end
-    File.write(script_path, script)
     aggregate_target.xcconfigs.each do |config_name, config|
       xcconfig_path = aggregate_target.xcconfig_path(config_name)
       content = File.read(xcconfig_path)

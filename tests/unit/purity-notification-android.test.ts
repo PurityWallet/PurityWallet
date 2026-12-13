@@ -11,7 +11,7 @@ jest.mock('react-native', () => {
 jest.mock('../../util/fetch', () => ({ fetch: jest.fn() }));
 jest.mock('@react-native-async-storage/async-storage', () => ({
   getItem: jest.fn(async key => (key === 'PUSH_TOKEN' ? JSON.stringify({ os: 'android', token: 'old-fcm-token' }) : null)),
-  setItem: jest.fn(),
+  setItem: jest.fn(async () => {}),
   removeItem: jest.fn(),
 }));
 jest.mock('react-native-device-info', () => ({

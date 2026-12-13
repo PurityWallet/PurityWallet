@@ -16,6 +16,6 @@ The Android emulator runner's boot-completed flag does not guarantee SystemUI ha
 
 ## E2E feature and fixture boundaries
 
-The standard creation helper uses the existing default on-chain selection. Three vault-creation cases register through the production wallet-type flag, with a unit test verifying exactly three skips when disabled and all 13 cases registered when enabled. Lightning-only scanner branches follow the Lightning flag; single-wallet on-chain BIP21 remains exercised.
+The standard creation helper uses the existing default on-chain selection. Three vault-creation cases and upstream v8.0.4's multisig co-sign case register through the production wallet-type flag, with a unit test verifying exactly four skips when disabled and all 14 cases registered when enabled. Lightning-only scanner branches follow the Lightning flag; single-wallet on-chain BIP21 remains exercised.
 
 The old multisig hardware E2E case attempted to spend historical Bitcoin funds while connected to the Purity Electrum server. Its native case now covers wallet UR import and Send/Coin Control navigation. The unchanged public wallet/Passport/Keystone UR fragments live in a shared fixture; an offline unit test checks zero, one and two signatures, validates every signature and finalizes the expected 50000-sat recipient transaction. This retains signing logic coverage but does not replace native multisig cosign-screen coverage on a funded Purity fixture. Existing watch-only hardware PSBT UI coverage remains in `bluewallet3.spec.js`.

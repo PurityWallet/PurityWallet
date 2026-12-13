@@ -10,7 +10,7 @@ An unknown result requires a distinct replay-risk acknowledgement before signing
 
 All supported app locales provide the same seven replay-check localization keys. This changes translated presentation only; API responses and transaction/navigation contracts are unchanged.
 
-Android retains public identity `org.bitcoinpurity.puritywallet` and shared preference namespace `group.io.bluewallet.bluewallet`. Apple uses `au.com.bitcoininstitute.puritywallet`, extension suffixes `.Stickers` and `.MarketWidget`, and App Group/preferences `group.au.com.bitcoininstitute.puritywallet`. Shared JavaScript selects the group per platform. Background task and user-activity identifiers follow the new app identity. Public URL schemes, native bridge module names, Electrum endpoints, and wallet serialization remain compatible. Mac Catalyst builds omit the `RNBackgroundFetch` native module (REQ-021); iOS and Android keep it.
+Android retains public identity `org.bitcoinpurity.puritywallet` and shared preference namespace `group.io.bluewallet.bluewallet`. Apple uses `au.com.bitcoininstitute.puritywallet`, extension suffixes `.Stickers`, `.MarketWidget`, `.ShareExtension`, `.QuickLookPreview` and `.QuickLookThumbnail`, and App Group/preferences `group.au.com.bitcoininstitute.puritywallet`. Shared JavaScript selects the group per platform. Background task and user-activity identifiers follow the new app identity. Public URL schemes, native bridge module names, Electrum endpoints, and wallet serialization remain compatible. Mac Catalyst builds omit the `RNBackgroundFetch` native module (REQ-021); iOS and Android keep it.
 
 ## Application identity and service compatibility
 

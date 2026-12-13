@@ -33,6 +33,13 @@ it('references no secrets', () => {
   }
 });
 
+// buildkite-gha rejects a step whose working directory is outside the job workspace (build #40).
+it('runs every step inside the workspace', () => {
+  for (const workflow of workflows) {
+    expect(JSON.stringify(workflow)).not.toMatch(/"working-directory":"\$\{\{ runner\./);
+  }
+});
+
 // setup-xcode switches Xcode with sudo, which prompts for a password on the self-hosted Mac agent.
 it('uses the agent-selected Xcode without sudo', () => {
   for (const workflow of workflows) {
@@ -44,6 +51,12 @@ it('uses the agent-selected Xcode without sudo', () => {
 it.each(['build-mac-catalyst.yml', 'build-ios-release-pullrequest.yml'])('sets a UTF-8 locale in %s', file => {
   const workflow = workflows[workflowFiles.indexOf(`.github/workflows/${file}`)];
   expect(workflow.env).toEqual({ LANG: 'en_US.UTF-8', LC_ALL: 'en_US.UTF-8' });
+});
+
+// Saving the ~2.7 GB CocoaPods cache from the Mac agent timed out and failed the job after the DMG was uploaded (build #42).
+it.each(['build-mac-catalyst.yml', 'build-ios-release-pullrequest.yml'])('does not cache CocoaPods in %s', file => {
+  const workflow = workflows[workflowFiles.indexOf(`.github/workflows/${file}`)];
+  expect(JSON.stringify(workflow)).not.toMatch(/actions\/cache@/);
 });
 
 // Saving the ~2 GB npm cache to Buildkite's cache from the Mac agent timed out after the DMG was built (build #34).

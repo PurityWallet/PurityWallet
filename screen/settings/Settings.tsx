@@ -1,46 +1,46 @@
 import { useNavigation } from '@react-navigation/native';
 import React, { useMemo, useLayoutEffect, useCallback } from 'react';
-import { View, StyleSheet, Image } from 'react-native';
+import { View, StyleSheet, Image, StyleProp, ViewStyle } from 'react-native';
 import loc from '../../loc';
 import { SettingsSection, SettingsListItem, SettingsScrollView } from '../../components/SettingsSection';
 import { useSettings } from '../../hooks/context/useSettings';
 import { Chain } from '../../models/bitcoinUnits';
-import { TWallet } from '../../class/wallets/types';
+import type { SelectWalletParams } from '../../navigation/SendDetailsStackParamList';
 
 export const PURITY_WALLET_DONATION_ADDRESS = 'REPLACE_WITH_PURITYWALLET_DONATION_ADDRESS';
 
-const Settings = () => {
-  const navigation = useNavigation();
-  const { navigate, setOptions } = navigation;
-  const { language } = useSettings(); // Subscribe to language changes to trigger re-render
-  useLayoutEffect(() => {
-    // Only the title needs refreshing on language change; header styling comes from the route options
-    setOptions({ title: loc.settings.header });
-  }, [setOptions, language]);
+export type SettingsDestination =
+  | 'GeneralSettings'
+  | 'Currency'
+  | 'Language'
+  | 'EncryptStorage'
+  | 'NetworkSettings'
+  | 'SettingsTools'
+  | 'About';
 
-  const handleDonationWalletSelect = useCallback(
-    (selectedWallet: TWallet) => {
-      navigation.goBack();
-      setTimeout(() => {
-        navigate('SendDetailsRoot', {
+type SettingsContentProps = {
+  onNavigate: (destination: SettingsDestination) => void;
+  onSelectDonationWallet: (params: SelectWalletParams) => void;
+  style?: StyleProp<ViewStyle>;
+};
+
+export const SettingsContent = ({ onNavigate, onSelectDonationWallet, style }: SettingsContentProps) => {
+  const handleDonatePress = useCallback(() => {
+    onSelectDonationWallet({
+      chainType: Chain.ONCHAIN,
+      onChainRequireSend: true,
+      onWalletSelect: (selectedWallet, { navigation }) => {
+        navigation.pop();
+        navigation.navigate('SendDetailsRoot', {
           screen: 'SendDetails',
           params: {
             address: PURITY_WALLET_DONATION_ADDRESS,
             walletID: selectedWallet.getID(),
           },
         });
-      }, 100);
-    },
-    [navigate, navigation],
-  );
-
-  const handleDonatePress = useCallback(() => {
-    navigate('SelectWallet', {
-      chainType: Chain.ONCHAIN,
-      onChainRequireSend: true,
-      onWalletSelect: handleDonationWalletSelect,
+      },
     });
-  }, [handleDonationWalletSelect, navigate]);
+  }, [onSelectDonationWallet]);
 
   const donateIcon = useMemo(
     () => (
@@ -52,7 +52,7 @@ const Settings = () => {
   );
 
   return (
-    <SettingsScrollView testID="SettingsRoot">
+    <SettingsScrollView testID="SettingsRoot" style={style}>
       <SettingsSection>
         <SettingsListItem
           title={loc.settings.donate}
@@ -69,35 +69,35 @@ const Settings = () => {
         <SettingsListItem
           title={loc.settings.general}
           iconName="settings"
-          onPress={() => navigate('GeneralSettings')}
+          onPress={() => onNavigate('GeneralSettings')}
           testID="GeneralSettings"
           chevron
         />
         <SettingsListItem
           title={loc.settings.currency}
           iconName="currency"
-          onPress={() => navigate('Currency')}
+          onPress={() => onNavigate('Currency')}
           testID="Currency"
           chevron
         />
         <SettingsListItem
           title={loc.settings.language}
           iconName="language"
-          onPress={() => navigate('Language')}
+          onPress={() => onNavigate('Language')}
           testID="Language"
           chevron
         />
         <SettingsListItem
           title={loc.settings.encrypt_title}
           iconName="security"
-          onPress={() => navigate('EncryptStorage')}
+          onPress={() => onNavigate('EncryptStorage')}
           testID="SecurityButton"
           chevron
         />
         <SettingsListItem
           title={loc.settings.network}
           iconName="network"
-          onPress={() => navigate('NetworkSettings')}
+          onPress={() => onNavigate('NetworkSettings')}
           testID="NetworkSettings"
           chevron
           bottomDivider={false}
@@ -108,7 +108,7 @@ const Settings = () => {
         <SettingsListItem
           title={loc.settings.tools}
           iconName="tools"
-          onPress={() => navigate('SettingsTools')}
+          onPress={() => onNavigate('SettingsTools')}
           testID="Tools"
           chevron
           bottomDivider={false}
@@ -119,7 +119,7 @@ const Settings = () => {
         <SettingsListItem
           title={loc.settings.about}
           iconName="about"
-          onPress={() => navigate('About')}
+          onPress={() => onNavigate('About')}
           testID="AboutButton"
           chevron
           bottomDivider={false}
@@ -127,6 +127,21 @@ const Settings = () => {
       </SettingsSection>
     </SettingsScrollView>
   );
+};
+
+const Settings = () => {
+  const { navigate, setOptions } = useNavigation();
+  const { language } = useSettings(); // Subscribe to language changes to trigger re-render
+
+  useLayoutEffect(() => {
+    // Only the title needs refreshing on language change; header styling comes from the route options
+    setOptions({ title: loc.settings.header });
+  }, [setOptions, language]);
+
+  const handleNavigate = useCallback((destination: SettingsDestination) => navigate(destination), [navigate]);
+  const handleSelectDonationWallet = useCallback((params: SelectWalletParams) => navigate('SelectWallet', params), [navigate]);
+
+  return <SettingsContent onNavigate={handleNavigate} onSelectDonationWallet={handleSelectDonationWallet} />;
 };
 
 export default Settings;
