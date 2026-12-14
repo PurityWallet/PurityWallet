@@ -1,25 +1,19 @@
-# TASK-030: PWC Provider through the React Native SDK
+# TASK-030: Stop the Android release workflow failing on `yes | sdkmanager --licenses`
 
-Status: Implemented; native builds and the relay test are pending (see Not done)
+Status: Complete for source and unit validation; the Android release workflow has not yet run with it (it runs only on pushes to `master` or manual dispatch).
 
-Requirement: REQ-025
+Requirement: REQ-020
 
 ## Scope
 
-- Add `@bitcoinpurity/pwc-provider-rn` 0.1.0 and `@ubjs/react-native` 0.31.0-8 as exact dependencies; map the `@bitcoinpurity` scope to GitHub Packages in `.npmrc`.
-- `class/pwc-backend.ts`: the SDK `WalletBackend` over eligible P2WPKH/P2PKH single-signature HD wallets; `class/bip322.ts`: BIP-322 simple signatures.
-- `blue_modules/pwc-provider.ts`: availability gate, Provider and REMOTE server on `wss://relay.damus.io`, Keychain state, pairing, prompt queue, Client and grant management.
-- `components/PwcPromptHost.tsx` mounted in `MasterView`; `screen/settings/PwcConnections.tsx` with a Settings entry and route.
-- `ios/Podfile`: link the SDK and player frameworks for iOS SDKs only and skip embedding them on Mac Catalyst.
-- Workflows: authenticate `npm ci` to GitHub Packages with `PWC_PACKAGES_READ_TOKEN`; the workflow test allows exactly this secret.
+- Buildkite builds #38 and #47 on `master` failed the `buildReleaseApk` job in "Install Android SDK components" with exit status 141, before `npm ci` and Gradle: `sdkmanager --licenses` exits once every license is accepted, `yes` is killed by SIGPIPE, and `buildkite-gha` runs scripts with `pipefail`.
+- `.github/workflows/build-release-apk.yml` no longer runs `yes | sdkmanager --licenses`. The preceding `android-actions/setup-android` step already accepts the licenses ("All SDK package licenses accepted" in both builds). The package installation line is unchanged.
 
 ## Verification
 
-- Unit tests first for the backend mapping, BIP-322 test vectors, the availability gate and prompt queue, the prompt modals, the Podfile and the workflows.
-- `npm run lint` and `npm run unit`.
-- Result after merging master (React Native 0.88): `npm run lint` passes (three existing Prettier warnings in unrelated files); `npm run unit` passes, 133 suites, 1480 tests, 1 skipped.
+- A new case in `tests/unit/buildkite-gha-workflows.test.js` (no workflow pipes `yes` into a command) failed before the change and passes afterwards.
+- `tests/unit/unsigned-release-workflows.test.js` still passes; `npm run lint` passes with three existing unrelated formatting warnings.
 
 ## Not done
 
-- No native Android, iOS or Mac Catalyst build and no device test in this environment (Linux container without the Android SDK or Xcode).
-- No end-to-end run against a PWC Client over the relay.
+- The steps after this one (`npm ci`, Gradle release build, artifact upload) have never run on the `purity-linux` agent and may need further changes.
