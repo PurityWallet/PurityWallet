@@ -6,6 +6,7 @@ import { SettingsSection, SettingsListItem, SettingsScrollView } from '../../com
 import { useSettings } from '../../hooks/context/useSettings';
 import { Chain } from '../../models/bitcoinUnits';
 import type { SelectWalletParams } from '../../navigation/SendDetailsStackParamList';
+import { isPwcAvailable } from '../../blue_modules/pwc-provider';
 
 export const PURITY_WALLET_DONATION_ADDRESS = 'REPLACE_WITH_PURITYWALLET_DONATION_ADDRESS';
 
@@ -15,6 +16,7 @@ export type SettingsDestination =
   | 'Language'
   | 'EncryptStorage'
   | 'NetworkSettings'
+  | 'PwcConnections'
   | 'SettingsTools'
   | 'About';
 
@@ -103,6 +105,19 @@ export const SettingsContent = ({ onNavigate, onSelectDonationWallet, style }: S
           bottomDivider={false}
         />
       </SettingsSection>
+
+      {isPwcAvailable() && (
+        <SettingsSection>
+          <SettingsListItem
+            title={loc.pwc.title}
+            iconName="link"
+            onPress={() => onNavigate('PwcConnections')}
+            testID="PwcConnections"
+            chevron
+            bottomDivider={false}
+          />
+        </SettingsSection>
+      )}
 
       <SettingsSection>
         <SettingsListItem

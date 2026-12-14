@@ -30,3 +30,4 @@
 - [TASK-028: Integrate upstream BlueWallet v8.0.4](TASK-028.md) — REQ-023; Purity requirements preserved, new Apple extensions mapped to PurityWallet identifiers.
 - [TASK-029: Hide legacy-chain purchase/accelerator entries and the iOS rate link](TASK-029.md) — REQ-024.
 - [TASK-030: Stop the Android release workflow failing on `yes | sdkmanager --licenses`](TASK-030.md) — REQ-020; the pipe failed under `pipefail` before the build.
+- [TASK-031: PWC Provider through the React Native SDK](TASK-031.md) — REQ-025; prebuilt SDK, wallet backend, pairing and approval UI, iOS/Android only.

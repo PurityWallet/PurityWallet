@@ -52,6 +52,7 @@ import NotificationSettings from '../screen/settings/NotificationSettings';
 import SelfTest from '../screen/settings/SelfTest';
 import ReleaseNotes from '../screen/settings/ReleaseNotes';
 import SettingsTools from '../screen/settings/SettingsTools';
+import PwcConnections from '../screen/settings/PwcConnections';
 import PromptPasswordConfirmationSheet from '../screen/PromptPasswordConfirmationSheet';
 import getWalletTransactionsOptions from './helpers/getWalletTransactionsOptions';
 import { createSettingsScreenOptions, getSettingsHeaderOptions } from './helpers/getSettingsHeaderOptions';
@@ -514,6 +515,7 @@ const DetailViewStackScreensStack = () => {
         />
         <DetailViewStack.Screen name="Licensing" component={Licensing} options={settingsScreenOptions(loc.settings.license)} />
         <DetailViewStack.Screen name="NetworkSettings" component={NetworkSettings} options={settingsScreenOptions(loc.settings.network)} />
+        <DetailViewStack.Screen name="PwcConnections" component={PwcConnections} options={settingsScreenOptions(loc.pwc.title)} />
         <DetailViewStack.Screen
           name="SettingsBlockExplorer"
           component={SettingsBlockExplorer}

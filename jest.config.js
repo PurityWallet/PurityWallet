@@ -11,6 +11,7 @@ module.exports = {
     '^expo/fetch$': '<rootDir>/util/expo-fetch-nodejs.js',
     '^@react-native-vector-icons/(.*)$': '<rootDir>/tests/mocks/vector-icons.js',
     '^react-native-svg$': '<rootDir>/tests/mocks/react-native-svg.js',
+    '^@bitcoinpurity/pwc-provider-rn$': '<rootDir>/tests/mocks/pwc-provider-rn.js',
     // Mirror of metro.config.js resolveRequest: descriptors-core uses @noble/hashes v2
     // subpaths (e.g. `sha2.js`, `legacy.js`) but does not declare it as a dep, so npm
     // resolves up to v1.3.3 (which only exposes the no-extension subpaths via `exports`).

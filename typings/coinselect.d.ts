@@ -72,3 +72,7 @@ declare module 'coinselect/split' {
     fee: number;
   };
 }
+
+declare module 'coinselect/utils' {
+  export function transactionBytes(inputs: unknown[], outputs: unknown[]): number;
+}

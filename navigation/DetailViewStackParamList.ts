@@ -111,6 +111,7 @@ export type DetailViewStackParamList = {
   SelfTest: undefined;
   ReleaseNotes: undefined;
   SettingsTools: undefined;
+  PwcConnections: undefined;
   ViewEditMultisigCosigners: {
     walletID: string;
     headerRight?: HeaderRightRenderer | null;
