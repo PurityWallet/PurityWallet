@@ -32,3 +32,4 @@
 - [TASK-030: Stop the Android release workflow failing on `yes | sdkmanager --licenses`](TASK-030.md) — REQ-020; the pipe failed under `pipefail` before the build.
 - [TASK-031: PWC Provider through the React Native SDK](TASK-031.md) — REQ-025; prebuilt SDK, wallet backend, pairing and approval UI, iOS/Android only.
 - [TASK-032: Run the unsigned iOS release workflow on `macos-15`](TASK-032.md) — REQ-020; the `macos-26` job received the Linux `buildkite-gha` runtime.
+- [TASK-033: Serve PWC on the BitcoinPurity relay by default](TASK-033.md) — REQ-025; `wss://relay.bitcoinpurity.org` replaces `wss://relay.damus.io` from TASK-031.

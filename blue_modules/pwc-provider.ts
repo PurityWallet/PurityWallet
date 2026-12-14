@@ -6,7 +6,7 @@ import * as Keychain from 'react-native-keychain';
 import type { TWallet } from '../class/wallets/types';
 
 const STATE_SERVICE = 'pwc_provider_state';
-const RELAYS = ['wss://relay.damus.io'];
+const RELAYS = ['wss://relay.bitcoinpurity.org'];
 const PROVIDER_ID = 'puritywallet';
 
 let starting: Promise<void> | undefined;
