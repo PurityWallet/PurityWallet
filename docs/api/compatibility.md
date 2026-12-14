@@ -78,7 +78,7 @@ E2E feature gating and offline historical hardware fixtures change tests only. N
 
 ## Purity Wallet Connect (REQ-025)
 
-PurityWallet implements PWC-CORE-001 v0.2.1 and the Provider side of PWC-TRANSPORT-REMOTE-001 v0.2.0 through `@bitcoinpurity/pwc-provider-rn` 0.1.0. Messages are NIP-44 encrypted ephemeral Nostr events of kind `27180` on `wss://relay.damus.io`; the wallet answers only paired Clients. Delegator pairings fail with `DELEGATION_DISABLED`. LOCAL, BROWSER and MOBILE (`wake_url`, `return`) are not offered.
+PurityWallet implements PWC-CORE-001 v0.2.1 and the Provider side of PWC-TRANSPORT-REMOTE-001 v0.2.0 through `@bitcoinpurity/pwc-provider-rn` 0.1.0. Messages are NIP-44 encrypted ephemeral Nostr events of kind `27180` on `wss://relay.bitcoinpurity.org`; the wallet answers only paired Clients. Delegator pairings fail with `DELEGATION_DISABLED`. LOCAL, BROWSER and MOBILE (`wake_url`, `return`) are not offered.
 
 | Item | Value |
 |---|---|

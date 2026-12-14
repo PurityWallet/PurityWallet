@@ -67,7 +67,10 @@ describe('PWC Provider service', () => {
     assert.ok(options.backend instanceof PwcWalletBackend);
     assert.deepStrictEqual(options.config, { providerName: 'PurityWallet', delegation: false });
     assert.strictEqual(options.state, 'SAVED');
-    expect(sdk.RemoteServer.start).toHaveBeenCalledWith(provider, { relays: ['wss://relay.damus.io'], providerId: 'puritywallet' });
+    expect(sdk.RemoteServer.start).toHaveBeenCalledWith(provider, {
+      relays: ['wss://relay.bitcoinpurity.org'],
+      providerId: 'puritywallet',
+    });
     assert.deepStrictEqual(pwc.pwcClients(), [CLIENT]);
     assert.deepStrictEqual(pwc.pwcGrants(), [{ grantId: 'g1' }]);
     assert.deepStrictEqual(await pwc.pwcWallets(), await options.backend.wallets());

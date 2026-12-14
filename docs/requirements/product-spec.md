@@ -177,7 +177,7 @@ The About screen shows the rate button only on Android devices with Google servi
 
 ## Purity Wallet Connect Provider (REQ-025)
 
-PurityWallet is a PWC Provider over REMOTE: an application on another device pairs with the wallet through the public Nostr relay `wss://relay.damus.io` and then asks for balances, addresses, UTXOs, history, PSBTs, signatures and broadcasts, each subject to grants and approvals the User gives in the wallet. The protocol comes from the prebuilt `@bitcoinpurity/pwc-provider-rn` 0.1.0 package and its player `@ubjs/react-native` 0.31.0-8; the repository contains no Rust code. Both packages are installed from npm, the SDK from GitHub Packages with a `read:packages` token.
+PurityWallet is a PWC Provider over REMOTE: an application on another device pairs with the wallet through the public Nostr relay `wss://relay.bitcoinpurity.org` and then asks for balances, addresses, UTXOs, history, PSBTs, signatures and broadcasts, each subject to grants and approvals the User gives in the wallet. The protocol comes from the prebuilt `@bitcoinpurity/pwc-provider-rn` 0.1.0 package and its player `@ubjs/react-native` 0.31.0-8; the repository contains no Rust code. Both packages are installed from npm, the SDK from GitHub Packages with a `read:packages` token.
 
 PWC is offered on iOS and on Android devices whose primary ABI is `arm64-v8a` or `x86_64`. It is hidden, and the SDK is not loaded, on Mac Catalyst and on other Android ABIs, where the packages have no native library.
 
