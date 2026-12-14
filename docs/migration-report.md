@@ -1,5 +1,9 @@
 # Migration report
 
+## iOS release workflow runner label
+
+REQ-020 / TASK-032: the unsigned iOS release job failed in Buildkite builds #38, #47 and #52 on `master` with exit status 126 (`buildkite-gha: cannot execute binary file`) before any workflow step. Its job received the same `buildkite-gha` runtime distribution as the Linux APK job, while the Mac Catalyst job on the same agent (`runs-on: macos-15`) received a different one and ran. The workflow now uses `macos-15`; both labels map to the `purity-macos` queue, so the agent and its selected Xcode are unchanged. That the label is the cause is inferred from this comparison and is confirmed only once the workflow runs on `master`.
+
 ## Android release workflow license step
 
 REQ-020 / TASK-030: the `master` release build failed in Buildkite builds #38 and #47 at `yes | sdkmanager --licenses` with exit status 141, because `buildkite-gha` runs scripts with `pipefail` and `yes` ends with SIGPIPE. The line is removed; `android-actions/setup-android` already accepts the licenses. No application, identity or artifact change. The later build steps have not yet run on the `purity-linux` agent.

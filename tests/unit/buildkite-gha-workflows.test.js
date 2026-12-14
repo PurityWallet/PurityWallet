@@ -61,6 +61,12 @@ it('does not pipe yes into a command', () => {
   }
 });
 
+// The plugin gave the macos-26 job the Linux buildkite-gha binary, which the Mac agent cannot execute (builds #38, #47 and #52).
+it('runs the unsigned iOS release build on macos-15', () => {
+  const release = workflows[workflowFiles.indexOf('.github/workflows/build-ios-release-pullrequest.yml')];
+  expect(Object.values(release.jobs).map(job => job['runs-on'])).toEqual(['macos-15']);
+});
+
 // setup-xcode switches Xcode with sudo, which prompts for a password on the self-hosted Mac agent.
 it('uses the agent-selected Xcode without sudo', () => {
   for (const workflow of workflows) {
