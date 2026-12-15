@@ -1,5 +1,9 @@
 # Migration report
 
+## iOS release workflow scripts under pipefail
+
+REQ-020 / TASK-034: with the `macos-15` label (TASK-032) the unsigned iOS release job started on the Mac agent in Buildkite build #61 on `master` and failed in "Get Latest Commit Details" without output, so every later step was skipped. `buildkite-gha` checks out a detached HEAD with only remote-tracking branches and runs scripts with `pipefail`; the step's `git branch --contains | grep -v detached` then selects nothing and exits 1, which GitHub's default `bash -e` ignores. The six default-shell scripts of this workflow that contain a pipeline now start with `set +o pipefail`; the archive step, which sets `shell: bash`, keeps it. The branch name printed by "Print Commit Details" is empty in such a checkout; nothing else reads it. No application, identity or artifact change. The steps after the commit details have still not run on the Mac agent. The job's log ends at `xcrun simctl list runtimes` in "Debug Build Failure" and the job lasted 2 h 41 min, which suggests that this command did not return on the agent; "Install Simulator Runtime (iOS)" starts with the same command, so check it on the agent as the agent's user before the next `master` build.
+
 ## iOS release workflow runner label
 
 REQ-020 / TASK-032: the unsigned iOS release job failed in Buildkite builds #38, #47 and #52 on `master` with exit status 126 (`buildkite-gha: cannot execute binary file`) before any workflow step. Its job received the same `buildkite-gha` runtime distribution as the Linux APK job, while the Mac Catalyst job on the same agent (`runs-on: macos-15`) received a different one and ran. The workflow now uses `macos-15`; both labels map to the `purity-macos` queue, so the agent and its selected Xcode are unchanged. That the label is the cause is inferred from this comparison and is confirmed only once the workflow runs on `master`.

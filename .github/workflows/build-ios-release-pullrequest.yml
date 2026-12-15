@@ -44,6 +44,7 @@ jobs:
       - name: Get Latest Commit Details
         id: get_latest_commit_details
         run: |
+          set +o pipefail
           # Check if we are in a detached HEAD state
           if [ "$(git rev-parse --abbrev-ref HEAD)" == "HEAD" ]; then
             CURRENT_BRANCH=$(git show-ref --head -s HEAD | xargs -I {} git branch --contains {} | grep -v "detached" | head -n 1 | sed 's/^[* ]*//')
@@ -74,6 +75,7 @@ jobs:
 
       - name: Setup Xcode Path
         run: |
+          set +o pipefail
           echo -e "\033[1;34m==================== XCODE SETUP DEBUG ====================\033[0m"
           echo -e "\033[1;36mSystem Information:\033[0m"
           echo "  macOS Version: $(sw_vers -productVersion)"
@@ -107,6 +109,7 @@ jobs:
 
       - name: Install Simulator Runtime (iOS)
         run: |
+          set +o pipefail
           echo -e "\033[1;34m============ SIMULATOR RUNTIME SETUP DEBUG ============\033[0m"
           echo -e "\033[1;33mNote: Installing runtimes for debugging purposes - release builds use physical device targets\033[0m"
           echo -e "\033[1;36mInitial Runtime Analysis:\033[0m"
@@ -191,6 +194,7 @@ jobs:
 
       - name: System Debug Information
         run: |
+          set +o pipefail
           echo -e "\033[1;34m================ SYSTEM DEBUG INFORMATION ================\033[0m"
           echo -e "\033[1;36mSystem Overview:\033[0m"
           echo "  Hostname: $(hostname)"
@@ -249,6 +253,7 @@ jobs:
       - name: Determine Marketing Version
         id: determine_marketing_version
         run: |
+          set +o pipefail
           MARKETING_VERSION=$(grep MARKETING_VERSION BlueWallet.xcodeproj/project.pbxproj | awk -F '= ' '{print $2}' | tr -d ' ;' | head -1)
           echo "PROJECT_VERSION=$MARKETING_VERSION" >> $GITHUB_ENV
           echo "project_version=$MARKETING_VERSION" >> $GITHUB_OUTPUT
@@ -281,6 +286,7 @@ jobs:
       - name: Debug Build Failure
         if: failure()
         run: |
+          set +o pipefail
           echo -e "\033[1;31m================== BUILD FAILURE DEBUG ==================\033[0m"
           echo -e "\033[1;31mBuild failure analysis initiated...\033[0m"
           

@@ -67,6 +67,42 @@ it('runs the unsigned iOS release build on macos-15', () => {
   expect(Object.values(release.jobs).map(job => job['runs-on'])).toEqual(['macos-15']);
 });
 
+// buildkite-gha runs default-shell scripts with pipefail and checks out a detached HEAD without local branches, so the
+// branch lookup's `grep -v detached` selected nothing and failed the step without output (build #61).
+it('reads the commit details of a detached checkout in the unsigned iOS release build', () => {
+  const release = workflows[workflowFiles.indexOf('.github/workflows/build-ios-release-pullrequest.yml')];
+  const step = release.jobs.build.steps.find(item => item.id === 'get_latest_commit_details');
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'puritywallet-commit-'));
+  const env = {
+    PATH: process.env.PATH,
+    HOME: directory,
+    GITHUB_ENV: path.join(directory, 'env'),
+    GITHUB_OUTPUT: path.join(directory, 'output'),
+  };
+  try {
+    const checkout =
+      'git init -q && git -c user.name=ci -c user.email=ci@example.com commit -q --allow-empty -m "FIX: subject" && ' +
+      'git checkout -q --detach && git for-each-ref --format="%(refname)" refs/heads | xargs -n 1 git update-ref -d';
+    expect(spawnSync('bash', ['-e', '-c', checkout], { cwd: directory, env }).status).toBe(0);
+    const result = spawnSync('bash', ['-e', '-o', 'pipefail', '-c', step.run], { cwd: directory, env, encoding: 'utf8' });
+    expect(result.status).toBe(0);
+    expect(fs.readFileSync(env.GITHUB_ENV, 'utf8')).toContain('LATEST_COMMIT_MESSAGE=FIX: subject\n');
+  } finally {
+    fs.rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+// These scripts were written for GitHub's default `bash -e`: under buildkite-gha's pipefail a `grep` that finds nothing
+// (no iOS simulator runtime) or a producer cut short by `head` fails the step.
+it('turns pipefail off in the default-shell pipelines of the unsigned iOS release build', () => {
+  const release = workflows[workflowFiles.indexOf('.github/workflows/build-ios-release-pullrequest.yml')];
+  const piped = release.jobs.build.steps.filter(step => !step.shell && / \| /.test(step.run ?? ''));
+  expect(piped).toHaveLength(6);
+  for (const step of piped) {
+    expect(step.run.split('\n')[0]).toBe('set +o pipefail');
+  }
+});
+
 // setup-xcode switches Xcode with sudo, which prompts for a password on the self-hosted Mac agent.
 it('uses the agent-selected Xcode without sudo', () => {
   for (const workflow of workflows) {
