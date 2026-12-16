@@ -48,6 +48,10 @@ The `AddWallet` route retains its wallet-type and type-index parameters. Only th
 
 The public version update changes release metadata only; API, protocol, navigation, application identity, and wallet storage contracts remain compatible.
 
+## Version 1.2.0
+
+The public version update (REQ-026) changes release metadata only; API, protocol, navigation, application identity, and wallet storage contracts remain compatible. Android updates from 1.1.0 keep the package and signing identity and need a `versionCode` above `1793357554`.
+
 ## GitHub repository location
 
 The canonical repository is `PurityWallet/PurityWallet`. Updating repository links and the local origin URL does not change application identities, wallet storage, or network/API contracts.

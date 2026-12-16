@@ -203,3 +203,10 @@
 - Each approval prompt (pairing with its 6-digit code, permissions with account selection, PSBT signing, message signing) shows the request as computed by the Provider and needs explicit approval; rejecting or dismissing refuses. Before a PSBT signature is approved, the REQ-014 legacy-chain replay check runs on the account's inputs being signed, with the same acknowledgement rules.
 - Keep the Provider state, which holds the pairing keys and grants, only in the platform Keychain or Keystore.
 - Out of scope: wallet-change events (`Provider.notify`), the `desktop` platform the SDK reports in `pwc.getCapabilities` (its open question RN-1), and translations; new strings are English, and other locales use the English fallback.
+
+## REQ-026: PurityWallet 1.2.0 version
+
+- Set the app's public version to `1.2.0` consistently in Android, the iOS/macOS app and extension targets, and root npm package metadata (supersedes the version in REQ-015). The `ShareExtensionTests` test target keeps its own version.
+- Increase the local Android `versionCode` from `2` to `3`. The published 1.1.0 APK carries `versionCode` `1793357554`, set by the release automation from the build time (REQ-019), so the public 1.2.0 APK is the release automation's build of the 1.2.0 commit, signed with the original release key (REQ-017); a build with the local code cannot update 1.1.0 installations.
+- Apple build numbers are unchanged; the release automation sets them from the build time.
+- Publish the release as Git tag `1.2.0` with a GitHub release whose notes list the pull requests merged since `1.1.0`, as for 1.1.0. The signed APK is attached by the owner of the release key.
