@@ -94,9 +94,6 @@ jobs:
           echo -e "\033[1;36mCurrent Xcode Configuration:\033[0m"
           echo "  Before xcode-select: $(xcode-select -p 2>/dev/null || echo 'Not set')"
           
-          # Ensure we're using the correct Xcode installation
-          sudo xcode-select -s /Applications/Xcode.app
-          
           echo "  After xcode-select: $(xcode-select -p)"
           echo "  Xcode Version: $(xcodebuild -version)"
           echo "  Xcode Build Version: $(xcodebuild -version | tail -1)"
