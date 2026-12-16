@@ -103,10 +103,11 @@ it('turns pipefail off in the default-shell pipelines of the unsigned iOS releas
   }
 });
 
-// setup-xcode switches Xcode with sudo, which prompts for a password on the self-hosted Mac agent.
+// sudo prompts for a password on the self-hosted Mac agent and waits until the job times out: setup-xcode (build #21) and
+// `sudo xcode-select -s` in the iOS release build (build #64).
 it('uses the agent-selected Xcode without sudo', () => {
   for (const workflow of workflows) {
-    expect(JSON.stringify(workflow)).not.toMatch(/setup-xcode/);
+    expect(JSON.stringify(workflow)).not.toMatch(/setup-xcode|sudo /);
   }
 });
 
