@@ -105,7 +105,7 @@ The four-ABI universal 1.1.0/code-2 APK has been built with the original release
 
 ### Apple app record boundary
 
-The existing iOS 1.0.0 (2) IPA uses `org.bitcoinpurity.puritywallet` and was previously uploaded to TestFlight. Distribution using the selected new Apple Bundle ID `au.com.bitcoininstitute.puritywallet` requires a new App Store Connect record, matching signing/App Group capabilities, and matching APNs configuration; it cannot update the prior record. An Individual-to-Organization membership conversion alone does not require a Bundle ID change. These external account/app-record changes have not been performed.
+iOS builds for `au.com.bitcoininstitute.puritywallet` are distributed through TestFlight under a new App Store Connect record for that Bundle ID (REQ-027), with matching signing/App Group capabilities and APNs configuration. The previous record for `org.bitcoinpurity.puritywallet` (Apple ID `6826754569`), which only held the owner's internal TestFlight builds `1.0.0 (1)` and `1.0.0 (2)`, is removed; that Bundle ID is not used for a new Apple record. The apps share no data, so testers of the previous app restore wallets from backup. An Individual-to-Organization membership conversion alone does not require a Bundle ID change.
 
 ## Coinbase spendability
 

@@ -56,7 +56,7 @@ The public version update (REQ-026) changes release metadata only; API, protocol
 
 The canonical repository is `PurityWallet/PurityWallet`. Updating repository links and the local origin URL does not change application identities, wallet storage, or network/API contracts.
 
-The prior iOS/TestFlight record uses `org.bitcoinpurity.puritywallet`. Publishing the new Apple Bundle ID requires a separate app record and matching APNs topic/signing/capability configuration. This source change does not migrate those external records or the existing notification backend configuration.
+The new Apple Bundle ID is published through its own App Store Connect record and TestFlight (REQ-027), with matching APNs topic/signing/capability configuration. The previous record for `org.bitcoinpurity.puritywallet` is removed; its builds' data is not migrated, so its testers restore wallets from backup. This source change does not migrate the existing notification backend configuration.
 
 ## Coinbase metadata and spending compatibility
 
