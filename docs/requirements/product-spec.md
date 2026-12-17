@@ -157,9 +157,9 @@ React Native 0.85.3's prebuilt `React.framework` and `ReactNativeDependencies.fr
 
 ## Unsigned CI release artifacts (REQ-019)
 
-Android CI builds a Release APK without a keystore or post-build signing and uploads it as `unsigned-apk`. iOS CI archives the Release app for a generic physical iOS device with code signing disabled, then uploads the `.xcarchive` as a compressed `unsigned-ios-archive` artifact. Both preserve the app version and timestamp-based build number.
+Android CI builds a Release APK without a keystore or post-build signing and uploads it as `unsigned-apk`. iOS CI archives the Release app for a generic physical iOS device with code signing disabled, signs the archive ad hoc from the inside out with the Release entitlements of the app and of the widget and Quick Look preview extensions (REQ-028), then uploads the `.xcarchive` as a compressed `unsigned-ios-archive` artifact. Both preserve the app version and timestamp-based build number.
 
-CI performs no Apple keychain/provisioning setup, App Store IPA export, or TestFlight upload. Unsigned artifacts require appropriate signing for installation/distribution; local/manual signed-release tools remain available. Native PR E2E checks, wallet behavior, identities, and production upgrade-signature requirements remain unchanged.
+CI performs no Apple keychain/provisioning setup, App Store IPA export, or TestFlight upload. Unsigned artifacts require appropriate signing for installation/distribution; local/manual signed-release tools remain available. The owner uploads the iOS archive to TestFlight by exporting it with `xcodebuild -exportArchive` and the `app-store-connect` method, which re-signs it with the distribution certificate and keeps the archived entitlements. Native PR E2E checks, wallet behavior, identities, and production upgrade-signature requirements remain unchanged.
 
 ## Upstream v8.0.4 baseline (REQ-023)
 
