@@ -3,6 +3,7 @@ import assert from 'assert';
 type Pwc = typeof import('../../blue_modules/pwc-provider');
 
 const CLIENT = { clientId: 'c1', claimedName: 'Shop', pairedAt: new Date(0), lastConnectedAt: new Date(0), isDelegator: false };
+const WEBSITE = { clientId: 'd1', origin: 'https://app.example', isPrivate: false };
 
 function fakeProvider(clients: (typeof CLIENT)[]) {
   return {
@@ -13,6 +14,8 @@ function fakeProvider(clients: (typeof CLIENT)[]) {
     unpairClient: jest.fn(() => {
       clients.length = 0;
     }),
+    delegatedPrincipals: jest.fn(() => [WEBSITE]),
+    revokeDelegated: jest.fn(() => true),
   };
 }
 
@@ -65,7 +68,7 @@ describe('PWC Provider service', () => {
     expect(sdk.Provider.create).toHaveBeenCalledTimes(1);
     const options = sdk.Provider.create.mock.calls[0][0];
     assert.ok(options.backend instanceof PwcWalletBackend);
-    assert.deepStrictEqual(options.config, { providerName: 'PurityWallet', delegation: false });
+    assert.deepStrictEqual(options.config, { providerName: 'PurityWallet', delegation: true });
     assert.strictEqual(options.state, 'SAVED');
     expect(sdk.RemoteServer.start).toHaveBeenCalledWith(provider, {
       relays: ['wss://relay.bitcoinpurity.org'],
@@ -181,5 +184,23 @@ describe('PWC Provider service', () => {
     await pwc.unpairPwcClient('c1');
     expect(provider.unpairClient).toHaveBeenCalledWith('c1');
     expect(server.close).toHaveBeenCalled();
+  });
+
+  it('lists the websites of a delegator and revokes one from the wallet', async () => {
+    const { pwc, sdk, Keychain } = load();
+    assert.deepStrictEqual(pwc.pwcWebsites('c1'), []);
+    const provider = fakeProvider([{ ...CLIENT, isDelegator: true }]);
+    sdk.Provider.create.mockReturnValue(provider);
+    sdk.RemoteServer.start.mockReturnValue({ pair: jest.fn(), close: jest.fn() });
+    await pwc.startPwc(() => [], jest.fn());
+    const listener = jest.fn();
+    pwc.onPwcChange(listener);
+
+    assert.deepStrictEqual(pwc.pwcWebsites('c1'), [WEBSITE]);
+    expect(provider.delegatedPrincipals).toHaveBeenCalledWith('c1');
+    await pwc.revokePwcWebsite('d1');
+    expect(provider.revokeDelegated).toHaveBeenCalledWith('d1');
+    assert.strictEqual((await Keychain.getGenericPassword({ service: 'pwc_provider_state' })).password, 'STATE');
+    expect(listener).toHaveBeenCalled();
   });
 });

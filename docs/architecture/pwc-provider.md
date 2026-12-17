@@ -17,7 +17,7 @@ StorageProvider wallets ───────────┴── class/pwc-bac
 | `class/bip322.ts` | BIP-322 simple signature of a message by a P2WPKH key, which the SDK expects from a TypeScript backend |
 | `blue_modules/pwc-provider.ts` | Availability gate, the single Provider and its REMOTE server, state persistence, pairing, prompt queue, grant and Client management |
 | `components/PwcPromptHost.tsx` | Mounted in `MasterView`: starts the Provider when wallets are loaded, follows `AppState`, and shows each prompt in a modal |
-| `screen/settings/PwcConnections.tsx` | Pairing by scan or paste; paired Clients with their grants; unpair and revoke |
+| `screen/settings/PwcConnections.tsx` | Pairing by scan or paste; paired Clients with their grants; a delegator's websites (`delegatedPrincipals`) with their grants; unpair, revoke grant and revoke website (`revokeDelegated`). It re-reads the Provider every 2 seconds, because websites are opened and closed without a prompt |
 
 ## Availability
 
@@ -27,9 +27,9 @@ Mac Catalyst: neither xcframework has a Mac Catalyst slice. `ios/Podfile` moves 
 
 ## Provider lifecycle
 
-- `startPwc(getWallets)` creates the Provider once, with `PwcWalletBackend`, the prompt queue, `config` `{ providerName: 'PurityWallet', delegation: false }`, and the state read from the Keychain service `pwc_provider_state`. A state that cannot be restored is discarded with a console error and a new Provider starts.
-- The REMOTE server runs while the app is in the foreground and the Provider has paired Clients or a pairing is in progress, with `relays: ['wss://relay.bitcoinpurity.org']` and `providerId: 'puritywallet'`. It is closed when the app goes to the background (the SDK's host guidance; pairings stay in the state); `inactive` (system dialogs, Face ID) is not leaving the foreground.
-- The state is saved to the Keychain after a pairing, an unpair, a revocation and every answered prompt, and when the app goes to the background.
+- `startPwc(getWallets)` creates the Provider once, with `PwcWalletBackend`, the prompt queue, `config` `{ providerName: 'PurityWallet', delegation: true }`, and the state read from the Keychain service `pwc_provider_state`. A state that cannot be restored is discarded with a console error and a new Provider starts.
+- The REMOTE server runs while the app is in the foreground and the Provider has paired Clients or a pairing is in progress, with `relays: ['wss://relay.bitcoinpurity.org']` and `providerId: 'puritywallet'`. It is closed when the app goes to the background (the SDK's host guidance; pairings stay in the state). Closing it ends the delegated sessions, and the SDK deletes a private website's principal and grants with its session; `inactive` (system dialogs, Face ID) is not leaving the foreground.
+- The state is saved to the Keychain after a pairing, an unpair, a revocation of a grant or website and every answered prompt, and when the app goes to the background.
 
 ## Backend mapping
 
@@ -48,7 +48,8 @@ Mac Catalyst: neither xcframework has a Mac Catalyst slice. `ios/Podfile` moves 
 
 The SDK calls the handler for one prompt at a time; the handler resolves when the User has answered, so the next prompt waits. `PwcPromptHost` shows the prompt in a modal. Dismissing refuses (`reject()`), and a prompt the Provider withdrew (`isWithdrawn()`, checked every second) closes without an answer. Each prompt shows the Client's claimed name with a note that it is not verified.
 
-- **Pairing:** the 6-digit code to compare and the Client's relays.
+- **Pairing:** the 6-digit code to compare and the Client's relays. A delegator pairing (`isDelegator`) adds the three statements of REMOTE §4.6.
+- **Delegated requests:** when `requester.delegation` is present, `claimedName` is the website's origin; the prompt shows the delegator's name (`viaName`) as the unverified path instead of the claimed-name note, and marks private browsing (REMOTE §6.2).
 - **Permission:** the requested scopes, network, expiry and maximum amount, and the note required for `psbt:create` that created PSBTs disclose the coins and their key-origin data. The User picks at least one account among the requested ones (all eligible accounts when the request names none); the grant carries the requested scopes, expiry and constraints and the picked wallets and accounts.
 - **PSBT signing:** the account, each output (address or script, amount, whether it returns to the account), fee, fee rate and the number of inputs signed. Approval decodes the PSBT, builds the previous outputs of `inputsToSign` and calls `confirmLegacyReplayRisk` (REQ-014) before `approve()`; declining the warning leaves the prompt open.
 - **Message signing:** the account, address, format and exact message.

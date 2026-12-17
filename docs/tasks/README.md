@@ -38,3 +38,4 @@
 - [TASK-036: Public version 1.2.0](TASK-036.md) — REQ-026; the public APK must exceed the published 1.1.0 `versionCode` 1793357554.
 - [TASK-037: Distribute iOS through a new App Store Connect record](TASK-037.md) — REQ-027; the previous record for `org.bitcoinpurity.puritywallet` is removed and testers move to TestFlight.
 - [TASK-038: Carry the Release entitlements in the CI iOS archive](TASK-038.md) — REQ-028; exporting the unsigned CI archive dropped the App Group and push entitlements.
+- [TASK-039: Enable PWC delegation](TASK-039.md) — REQ-025; delegator pairings, website prompts and per-website revocation.

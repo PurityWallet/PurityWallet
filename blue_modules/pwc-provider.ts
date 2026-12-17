@@ -56,7 +56,7 @@ export function startPwc(getWallets: () => TWallet[], onPrompt: (prompt: Sdk.Pro
         await onPrompt(prompt);
         await changed();
       },
-      config: { providerName: 'PurityWallet', delegation: false },
+      config: { providerName: 'PurityWallet', delegation: true },
     };
     const saved = await Keychain.getGenericPassword({ service: STATE_SERVICE });
     try {
@@ -98,6 +98,14 @@ export const pwcWallets = async (): Promise<Sdk.WalletInfo[]> => (backend ? back
 
 export async function revokePwcGrant(grantId: string) {
   provider!.revokeGrant(grantId);
+  await changed();
+}
+
+/** The websites a delegator acts for. */
+export const pwcWebsites = (clientId: string): Sdk.DelegatedPrincipal[] => provider?.delegatedPrincipals(clientId) ?? [];
+
+export async function revokePwcWebsite(clientId: string) {
+  provider!.revokeDelegated(clientId);
   await changed();
 }
 

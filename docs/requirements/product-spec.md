@@ -187,19 +187,22 @@ Single-signature HD wallets with private keys and P2WPKH or P2PKH scripts are of
 
 ### Pairing and review
 
-Settings > Purity Wallet Connect pairs a Client from a scanned or pasted `pwc-remote:` URI and lists paired Clients with their grants. The User can unpair a Client or revoke a grant. Delegated (website) pairings are refused.
+Settings > Purity Wallet Connect pairs a Client from a scanned or pasted `pwc-remote:` URI and lists paired Clients with their grants. The User can unpair a Client or revoke a grant.
+
+A Client may pair as a delegator, an application such as a browser extension or bridge that acts on behalf of websites. The pairing prompt then states that the application acts on behalf of websites, that the wallet trusts the website identities it reports, and that each website still needs its own permission. Each website gets its own grants, separate from the delegator's and from other websites'. The screen lists each delegator's websites with their grants; the User can revoke a website on its own, and unpairing the delegator removes all of them. While the screen is open, the list follows the websites the delegator opens or closes.
 
 ### Approvals
 
-Pairing shows the Client's claimed name and the 6-digit code to compare. Permission requests show the Client, the requested scopes and network, and let the User choose the accounts to grant. PSBT signing shows the account, each output's address and amount, whether it returns to the account, the fee and the fee rate; approval first runs the legacy-chain replay check on the account's inputs being signed and asks for acknowledgement when they are shared or unknown. Message signing shows the address, format and exact message. Dismissing a prompt refuses it.
+Pairing shows the Client's claimed name and the 6-digit code to compare. Permission requests show the Client, the requested scopes and network, and let the User choose the accounts to grant. PSBT signing shows the account, each output's address and amount, whether it returns to the account, the fee and the fee rate; approval first runs the legacy-chain replay check on the account's inputs being signed and asks for acknowledgement when they are shared or unknown. Message signing shows the address, format and exact message. Dismissing a prompt refuses it. A request made for a website shows the website's origin as the requester, the delegator's unverified name as the path it came through, and whether the website is in private browsing.
 
 ### Connection and state
 
-The wallet connects to the relay only in the foreground, and only when it has a paired Client or a pairing is in progress. The Provider state is kept in the Keychain or Keystore. Wallet-change events are not sent, and `pwc.getCapabilities` reports the platform `desktop` (SDK limitation RN-1).
+The wallet connects to the relay only in the foreground, and only when it has a paired Client or a pairing is in progress. When the wallet leaves the foreground, every website session of a delegator ends: a website in private browsing is removed together with its grants and must ask for permission again, while other websites keep their grants and open a new session when the wallet is back. The Provider state is kept in the Keychain or Keystore. Wallet-change events are not sent, and `pwc.getCapabilities` reports the platform `desktop` (SDK limitation RN-1).
 
 ### Acceptance criteria
 
 - Pairing, permission, PSBT-signing and message-signing prompts can be approved or refused; nothing is signed without approval.
 - A paired Client can read an account's balance, addresses, UTXOs and history, and create, sign and broadcast a transaction after approval.
 - Unpairing a Client or revoking a grant takes effect immediately.
+- A `pwc-remote:` URI with `delegator=1` pairs as a delegator after the User approves the stated warning; revoking one of its websites leaves the others unaffected.
 - Mac Catalyst and Android `armeabi-v7a`/`x86` builds start without loading the SDK and show no PWC entry.

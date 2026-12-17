@@ -29,6 +29,8 @@ jest.mock('../../components/themes', () => {
 });
 jest.mock('../../components/Icon', () => () => null);
 
+const DELEGATOR_WARNING =
+  'This application acts on behalf of websites. The wallet trusts the website identities it reports. Each website still needs its own permission.';
 const requester = { clientId: 'c1', claimedName: 'Shop' };
 const answers = () => ({ approve: jest.fn(), reject: jest.fn(), grant: jest.fn(), isWithdrawn: jest.fn(() => false) });
 
@@ -72,13 +74,50 @@ it('shows the pairing code and approves the pairing', async () => {
     isDelegator: false,
     ...answers(),
   };
-  const { getByText, getByTestId, queryByTestId, answered } = await show(prompt);
+  const { getByText, getByTestId, queryByTestId, queryByText, answered } = await show(prompt);
   getByText('123456');
   getByText('Pair with Shop?');
+  assert.strictEqual(queryByText(DELEGATOR_WARNING), null);
   fireEvent.press(getByTestId('PwcApprove'));
   expect(prompt.approve).toHaveBeenCalled();
   await waitFor(() => assert.ok(answered()));
   assert.strictEqual(queryByTestId('PwcApprove'), null);
+});
+
+it('states what a delegator pairing allows', async () => {
+  const prompt = { kind: 'remotePairing', claimedName: 'Bridge', relays: [], sas: '123456', isDelegator: true, ...answers() };
+  const { getByText } = await show(prompt);
+  getByText(DELEGATOR_WARNING);
+  getByText('123456');
+});
+
+it('shows the website as the requester and the delegator as the path', async () => {
+  const delegated = (isPrivate: boolean) => ({
+    clientId: 'd1',
+    claimedName: 'https://app.example',
+    delegation: { origin: 'https://app.example', isPrivate, viaClientId: 'c1', viaName: 'Bridge' },
+  });
+  const message = {
+    kind: 'messageSign',
+    accountId: 'w1:0',
+    network: 'mainnet',
+    address: ADDRESS,
+    message: 'Sign in',
+    format: 'bip322-simple',
+  };
+  const VIA = 'The website is reported by Bridge. That name is not verified, and the wallet cannot check the website.';
+
+  const shown = await show({ ...message, requester: delegated(false), ...answers() });
+  shown.getByText('https://app.example asks to sign a message');
+  shown.getByText(VIA);
+  assert.strictEqual(shown.queryByText('Private browsing'), null);
+  assert.strictEqual(shown.queryByText('The name is given by the application and is not verified.'), null);
+  shown.unmount();
+
+  jest.clearAllMocks();
+  const { getByText } = await show({ ...message, requester: delegated(true), ...answers() });
+  getByText(VIA);
+  getByText('Private browsing');
 });
 
 it('grants the requested scopes on the accounts the User chooses among those requested', async () => {
