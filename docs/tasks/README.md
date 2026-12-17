@@ -36,3 +36,4 @@
 - [TASK-034: Run the unsigned iOS release workflow's default-shell scripts without `pipefail`](TASK-034.md) — REQ-020; the branch lookup of the detached checkout failed the job in build #61.
 - [TASK-035: Run the unsigned iOS release workflow without `sudo`](TASK-035.md) — REQ-020; `sudo xcode-select -s` waited for a password until the job timed out in build #64.
 - [TASK-036: Public version 1.2.0](TASK-036.md) — REQ-026; the public APK must exceed the published 1.1.0 `versionCode` 1793357554.
+- [TASK-037: Enable PWC delegation](TASK-037.md) — REQ-025; delegator pairings, website prompts and per-website revocation.

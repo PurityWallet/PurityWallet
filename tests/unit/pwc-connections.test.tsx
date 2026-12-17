@@ -1,7 +1,16 @@
 import React from 'react';
 import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
 
-import { onPwcChange, pairPwc, pwcClients, pwcGrants, revokePwcGrant, unpairPwcClient } from '../../blue_modules/pwc-provider';
+import {
+  onPwcChange,
+  pairPwc,
+  pwcClients,
+  pwcGrants,
+  pwcWebsites,
+  revokePwcGrant,
+  revokePwcWebsite,
+  unpairPwcClient,
+} from '../../blue_modules/pwc-provider';
 import presentAlert from '../../components/Alert';
 import { scanQrHelper } from '../../helpers/scan-qr';
 import PwcConnections from '../../screen/settings/PwcConnections';
@@ -25,7 +34,9 @@ jest.mock('../../blue_modules/pwc-provider', () => ({
   pwcWallets: jest.fn(async () => [
     { walletId: 'w1', displayName: 'Savings', network: 'mainnet', kind: 'software', state: 'ready', accountIds: ['w1:0'] },
   ]),
+  pwcWebsites: jest.fn(() => []),
   revokePwcGrant: jest.fn(async () => {}),
+  revokePwcWebsite: jest.fn(async () => {}),
   unpairPwcClient: jest.fn(async () => {}),
   onPwcChange: jest.fn(() => () => {}),
 }));
@@ -43,6 +54,7 @@ beforeEach(() => {
   jest.clearAllMocks();
   jest.mocked(pwcClients).mockReturnValue([]);
   jest.mocked(pwcGrants).mockReturnValue([]);
+  jest.mocked(pwcWebsites).mockReturnValue([]);
 });
 
 it('pairs a pasted pairing link', async () => {
@@ -84,6 +96,29 @@ it('lists paired Clients with their grants and revokes or unpairs them', async (
   expect(unpairPwcClient).not.toHaveBeenCalled();
   await act(async () => buttons!.find(b => b.style === 'destructive')!.onPress!());
   expect(unpairPwcClient).toHaveBeenCalledWith('c1');
+});
+
+it('lists the websites of a delegator with their grants and revokes a website', async () => {
+  jest.mocked(pwcClients).mockReturnValue([{ ...CLIENT, isDelegator: true }]);
+  jest.mocked(pwcWebsites).mockReturnValue([
+    { clientId: 'd1', origin: 'https://app.example', isPrivate: false },
+    { clientId: 'd2', origin: 'https://private.example', isPrivate: true },
+  ]);
+  jest.mocked(pwcGrants).mockReturnValue([{ ...GRANT, clientId: 'd1' } as never]);
+  const { getByText, getByTestId } = render(<PwcConnections />);
+  expect(pwcWebsites).toHaveBeenCalledWith('c1');
+  getByText('https://app.example');
+  getByText('https://private.example · Private browsing');
+  getByTestId('PwcRevoke-g1');
+
+  await act(async () => fireEvent.press(getByTestId('PwcRevokeWebsite-d2')));
+  expect(revokePwcWebsite).toHaveBeenCalledWith('d2');
+});
+
+it('does not ask for the websites of an ordinary Client', () => {
+  jest.mocked(pwcClients).mockReturnValue([CLIENT]);
+  render(<PwcConnections />);
+  expect(pwcWebsites).not.toHaveBeenCalled();
 });
 
 it('follows changes of the Provider', async () => {

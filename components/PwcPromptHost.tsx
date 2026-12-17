@@ -4,6 +4,7 @@ import type {
   Prompt,
   PsbtSignPrompt,
   RemotePairingPrompt,
+  Requester,
   WalletInfo,
 } from '@bitcoinpurity/pwc-provider-rn';
 import * as bitcoin from 'bitcoinjs-lib';
@@ -36,10 +37,21 @@ const Field = ({ label, value }: { label: string; value: string }) => (
   </View>
 );
 
+const RequesterNote = ({ requester: { delegation } }: { requester: Requester }) =>
+  delegation ? (
+    <>
+      <BlueText>{loc.formatString(loc.pwc.delegated_via, { name: delegation.viaName })}</BlueText>
+      {delegation.isPrivate && <BlueText>{loc.pwc.delegated_private}</BlueText>}
+    </>
+  ) : (
+    <BlueText>{loc.pwc.claimed_name}</BlueText>
+  );
+
 const PairingView = ({ prompt, answer, reject }: Omit<ViewProps<RemotePairingPrompt>, 'wallets'>) => (
   <>
     <BlueText h3>{loc.formatString(loc.pwc.pairing_title, { name: prompt.claimedName })}</BlueText>
     <BlueText>{loc.pwc.claimed_name}</BlueText>
+    {prompt.isDelegator && <BlueText>{loc.pwc.pairing_delegator}</BlueText>}
     <BlueText>{loc.pwc.pairing_code}</BlueText>
     <BlueText h1 style={styles.code}>
       {prompt.sas}
@@ -76,7 +88,7 @@ const PermissionView = ({ prompt, answer, reject, wallets }: ViewProps<Permissio
   return (
     <>
       <BlueText h3>{loc.formatString(loc.pwc.permission_title, { name: prompt.requester.claimedName })}</BlueText>
-      <BlueText>{loc.pwc.claimed_name}</BlueText>
+      <RequesterNote requester={prompt.requester} />
       <View style={styles.field}>
         <BlueText bold>{loc.pwc.scopes}</BlueText>
         {prompt.scopes.map(scope => (
@@ -127,7 +139,7 @@ const PsbtView = ({ prompt, answer, reject, wallets }: ViewProps<PsbtSignPrompt>
   return (
     <>
       <BlueText h3>{loc.formatString(loc.pwc.psbt_title, { name: prompt.requester.claimedName })}</BlueText>
-      <BlueText>{loc.pwc.claimed_name}</BlueText>
+      <RequesterNote requester={prompt.requester} />
       <Field label={loc.pwc.account} value={accountName(wallets, prompt.accountId)} />
       <BlueText bold>{loc.pwc.outputs}</BlueText>
       {prompt.outputs.map((output, n) => (
@@ -151,7 +163,7 @@ const PsbtView = ({ prompt, answer, reject, wallets }: ViewProps<PsbtSignPrompt>
 const MessageView = ({ prompt, answer, reject, wallets }: ViewProps<MessageSignPrompt>) => (
   <>
     <BlueText h3>{loc.formatString(loc.pwc.message_title, { name: prompt.requester.claimedName })}</BlueText>
-    <BlueText>{loc.pwc.claimed_name}</BlueText>
+    <RequesterNote requester={prompt.requester} />
     <Field label={loc.pwc.account} value={accountName(wallets, prompt.accountId)} />
     <Field label={loc.pwc.address} value={prompt.address} />
     <Field label={loc.pwc.format} value={prompt.format} />

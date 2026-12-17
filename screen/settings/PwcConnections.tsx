@@ -2,7 +2,17 @@ import type { Grant, PairedClient, WalletInfo } from '@bitcoinpurity/pwc-provide
 import React, { useEffect, useState } from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
 
-import { onPwcChange, pairPwc, pwcClients, pwcGrants, pwcWallets, revokePwcGrant, unpairPwcClient } from '../../blue_modules/pwc-provider';
+import {
+  onPwcChange,
+  pairPwc,
+  pwcClients,
+  pwcGrants,
+  pwcWallets,
+  pwcWebsites,
+  revokePwcGrant,
+  revokePwcWebsite,
+  unpairPwcClient,
+} from '../../blue_modules/pwc-provider';
 import presentAlert from '../../components/Alert';
 import BlueText from '../../components/BlueText';
 import Button from '../../components/Button';
@@ -59,6 +69,19 @@ const PwcConnections: React.FC = () => {
       .map(w => w.displayName)
       .join(', ');
 
+  const grantsOf = (clientId: string) =>
+    grants
+      .filter(grant => grant.clientId === clientId)
+      .map(grant => (
+        <View key={grant.grantId} style={styles.gap}>
+          <BlueText>{grant.scopes.join(', ')}</BlueText>
+          <BlueText>{`${grantedNames(grant)} · ${grant.status}`}</BlueText>
+          {grant.status === 'active' && (
+            <Button testID={`PwcRevoke-${grant.grantId}`} title={loc.pwc.revoke} onPress={() => revokePwcGrant(grant.grantId)} />
+          )}
+        </View>
+      ));
+
   return (
     <SettingsScrollView automaticallyAdjustKeyboardInsets>
       <SettingsSection title={loc.pwc.pair_header}>
@@ -98,15 +121,17 @@ const PwcConnections: React.FC = () => {
           <View key={client.clientId} style={[settingsCardContent, styles.gap]}>
             <BlueText bold>{client.claimedName}</BlueText>
             <BlueText>{loc.formatString(loc.pwc.paired_at, { date: client.pairedAt.toLocaleString() })}</BlueText>
-            {grants
-              .filter(grant => grant.clientId === client.clientId)
-              .map(grant => (
-                <View key={grant.grantId} style={styles.gap}>
-                  <BlueText>{grant.scopes.join(', ')}</BlueText>
-                  <BlueText>{`${grantedNames(grant)} · ${grant.status}`}</BlueText>
-                  {grant.status === 'active' && (
-                    <Button testID={`PwcRevoke-${grant.grantId}`} title={loc.pwc.revoke} onPress={() => revokePwcGrant(grant.grantId)} />
-                  )}
+            {grantsOf(client.clientId)}
+            {client.isDelegator &&
+              pwcWebsites(client.clientId).map(website => (
+                <View key={website.clientId} style={styles.gap}>
+                  <BlueText bold>{website.isPrivate ? `${website.origin} · ${loc.pwc.delegated_private}` : website.origin}</BlueText>
+                  {grantsOf(website.clientId)}
+                  <Button
+                    testID={`PwcRevokeWebsite-${website.clientId}`}
+                    title={loc.pwc.revoke_website}
+                    onPress={() => revokePwcWebsite(website.clientId)}
+                  />
                 </View>
               ))}
             <Button testID={`PwcUnpair-${client.clientId}`} title={loc.pwc.unpair} onPress={() => unpair(client)} />
