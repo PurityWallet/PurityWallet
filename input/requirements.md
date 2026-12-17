@@ -217,3 +217,9 @@
 - Remove the previous record for `org.bitcoinpurity.puritywallet` (Apple ID `6826754569`). Only its owner used it, through the internal TestFlight builds `1.0.0 (1)` and `1.0.0 (2)`. The removal is irreversible, and `org.bitcoinpurity.puritywallet` is not used for a new Apple record. The Android package of the same name is unaffected.
 - The two apps do not share data: a tester of the previous app installs the new one and restores wallets from their backup.
 - The owner signs and uploads iOS builds locally; CI keeps producing unsigned artifacts (REQ-019).
+
+## REQ-028: Carry the Release entitlements in the CI iOS archive
+
+- After archiving without code signing (REQ-019), the iOS release workflow signs the archive ad hoc (identity `-`, no certificate or provisioning profile), from the inside out: the embedded frameworks, then the extensions, then the app. The app is signed with `ios/BlueWallet/BlueWalletRelease.entitlements`, `WidgetsExtension.appex` with `ios/WidgetsExtension.entitlements` and `QuickLookPreview.appex` with `ios/QuickLookPreview/QuickLookPreview.entitlements`; `QuickLookThumbnail.appex` and `Stickers.appex` have no entitlements. An embedded extension without such a decision fails the job.
+- Purpose: exporting the archive with the owner's distribution certificate keeps the App Group and push entitlements, so the owner uploads the CI archive to TestFlight (REQ-027) without rebuilding it. An archive without signatures exports without them.
+- CI still uses no signing credentials, provisioning profiles, keychains or secrets, and does not export or upload (amends REQ-019). The artifact keeps the name `unsigned-ios-archive`: it carries no distribution signature.

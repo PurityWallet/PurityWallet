@@ -72,7 +72,7 @@ Wallet Details reads the existing `getUtxo(true)` complete-set contract for its 
 
 Multisig CI validation reconciles the existing wallet balance with transaction history using the same Electrum methods. This test-only repair does not change balance policy, RPC requirements, derivation, signing or stored wallet formats. See [wallet balance validation](../architecture/testing.md).
 
-Release-build workflows remain limited to `master` pushes/manual dispatch. Under REQ-019 CI produces unsigned Android APK and iOS archive artifacts without signing credentials or TestFlight upload. This changes build/distribution behavior only; local/manual signing, application identities, wallet APIs/storage, and native PR E2E checks remain unchanged. Unsigned artifacts are not production-signed updates.
+Release-build workflows remain limited to `master` pushes/manual dispatch. Under REQ-019 CI produces unsigned Android APK and iOS archive artifacts without signing credentials or TestFlight upload; under REQ-028 the iOS archive carries ad hoc signatures with the Release entitlements, so exporting it with the distribution certificate keeps the App Group and push entitlements. This changes build/distribution behavior only; local/manual signing, application identities, wallet APIs/storage, and native PR E2E checks remain unchanged. Unsigned artifacts are not production-signed updates.
 
 REQ-020 moves workflow execution to self-hosted Buildkite agents through Buildkite's GitHub Actions compatibility. It changes CI hosting and scope only: CI no longer runs integration or native E2E tests, which reach the live Purity network. Application APIs, storage, identities and release artifacts are unchanged.
 
