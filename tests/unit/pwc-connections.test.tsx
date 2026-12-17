@@ -115,6 +115,25 @@ it('lists the websites of a delegator with their grants and revokes a website', 
   expect(revokePwcWebsite).toHaveBeenCalledWith('d2');
 });
 
+it('picks up websites a delegator opens or closes without a prompt', async () => {
+  jest.useFakeTimers();
+  try {
+    jest.mocked(pwcClients).mockReturnValue([{ ...CLIENT, isDelegator: true }]);
+    const { queryByText, getByText } = render(<PwcConnections />);
+    expect(queryByText('https://app.example')).toBeNull();
+
+    jest.mocked(pwcWebsites).mockReturnValue([{ clientId: 'd1', origin: 'https://app.example', isPrivate: false }]);
+    await act(async () => jest.advanceTimersByTime(2000));
+    getByText('https://app.example');
+
+    jest.mocked(pwcWebsites).mockReturnValue([]);
+    await act(async () => jest.advanceTimersByTime(2000));
+    expect(queryByText('https://app.example')).toBeNull();
+  } finally {
+    jest.useRealTimers();
+  }
+});
+
 it('does not ask for the websites of an ordinary Client', () => {
   jest.mocked(pwcClients).mockReturnValue([CLIENT]);
   render(<PwcConnections />);

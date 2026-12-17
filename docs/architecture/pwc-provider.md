@@ -17,7 +17,7 @@ StorageProvider wallets ───────────┴── class/pwc-bac
 | `class/bip322.ts` | BIP-322 simple signature of a message by a P2WPKH key, which the SDK expects from a TypeScript backend |
 | `blue_modules/pwc-provider.ts` | Availability gate, the single Provider and its REMOTE server, state persistence, pairing, prompt queue, grant and Client management |
 | `components/PwcPromptHost.tsx` | Mounted in `MasterView`: starts the Provider when wallets are loaded, follows `AppState`, and shows each prompt in a modal |
-| `screen/settings/PwcConnections.tsx` | Pairing by scan or paste; paired Clients with their grants; a delegator's websites (`delegatedPrincipals`) with their grants; unpair, revoke grant and revoke website (`revokeDelegated`) |
+| `screen/settings/PwcConnections.tsx` | Pairing by scan or paste; paired Clients with their grants; a delegator's websites (`delegatedPrincipals`) with their grants; unpair, revoke grant and revoke website (`revokeDelegated`). It re-reads the Provider every 2 seconds, because websites are opened and closed without a prompt |
 
 ## Availability
 
@@ -28,7 +28,7 @@ Mac Catalyst: neither xcframework has a Mac Catalyst slice. `ios/Podfile` moves 
 ## Provider lifecycle
 
 - `startPwc(getWallets)` creates the Provider once, with `PwcWalletBackend`, the prompt queue, `config` `{ providerName: 'PurityWallet', delegation: true }`, and the state read from the Keychain service `pwc_provider_state`. A state that cannot be restored is discarded with a console error and a new Provider starts.
-- The REMOTE server runs while the app is in the foreground and the Provider has paired Clients or a pairing is in progress, with `relays: ['wss://relay.bitcoinpurity.org']` and `providerId: 'puritywallet'`. It is closed when the app goes to the background (the SDK's host guidance; pairings stay in the state); `inactive` (system dialogs, Face ID) is not leaving the foreground.
+- The REMOTE server runs while the app is in the foreground and the Provider has paired Clients or a pairing is in progress, with `relays: ['wss://relay.bitcoinpurity.org']` and `providerId: 'puritywallet'`. It is closed when the app goes to the background (the SDK's host guidance; pairings stay in the state). Closing it ends the delegated sessions, and the SDK deletes a private website's principal and grants with its session; `inactive` (system dialogs, Face ID) is not leaving the foreground.
 - The state is saved to the Keychain after a pairing, an unpair, a revocation of a grant or website and every answered prompt, and when the app goes to the background.
 
 ## Backend mapping

@@ -36,7 +36,13 @@ const PwcConnections: React.FC = () => {
       pwcWallets().then(setWallets);
     };
     refresh();
-    return onPwcChange(refresh);
+    // A delegator opens and closes websites without a prompt, which the Provider does not report.
+    const timer = setInterval(refresh, 2000);
+    const unsubscribe = onPwcChange(refresh);
+    return () => {
+      clearInterval(timer);
+      unsubscribe();
+    };
   }, []);
 
   const pair = async (link: string) => {

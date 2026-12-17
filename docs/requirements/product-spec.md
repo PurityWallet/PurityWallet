@@ -189,7 +189,7 @@ Single-signature HD wallets with private keys and P2WPKH or P2PKH scripts are of
 
 Settings > Purity Wallet Connect pairs a Client from a scanned or pasted `pwc-remote:` URI and lists paired Clients with their grants. The User can unpair a Client or revoke a grant.
 
-A Client may pair as a delegator, an application such as a browser extension or bridge that acts on behalf of websites. The pairing prompt then states that the application acts on behalf of websites, that the wallet trusts the website identities it reports, and that each website still needs its own permission. Each website gets its own grants, separate from the delegator's and from other websites'. The screen lists each delegator's websites with their grants; the User can revoke a website on its own, and unpairing the delegator removes all of them.
+A Client may pair as a delegator, an application such as a browser extension or bridge that acts on behalf of websites. The pairing prompt then states that the application acts on behalf of websites, that the wallet trusts the website identities it reports, and that each website still needs its own permission. Each website gets its own grants, separate from the delegator's and from other websites'. The screen lists each delegator's websites with their grants; the User can revoke a website on its own, and unpairing the delegator removes all of them. While the screen is open, the list follows the websites the delegator opens or closes.
 
 ### Approvals
 
@@ -197,7 +197,7 @@ Pairing shows the Client's claimed name and the 6-digit code to compare. Permiss
 
 ### Connection and state
 
-The wallet connects to the relay only in the foreground, and only when it has a paired Client or a pairing is in progress. The Provider state is kept in the Keychain or Keystore. Wallet-change events are not sent, and `pwc.getCapabilities` reports the platform `desktop` (SDK limitation RN-1).
+The wallet connects to the relay only in the foreground, and only when it has a paired Client or a pairing is in progress. When the wallet leaves the foreground, every website session of a delegator ends: a website in private browsing is removed together with its grants and must ask for permission again, while other websites keep their grants and open a new session when the wallet is back. The Provider state is kept in the Keychain or Keystore. Wallet-change events are not sent, and `pwc.getCapabilities` reports the platform `desktop` (SDK limitation RN-1).
 
 ### Acceptance criteria
 
