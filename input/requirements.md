@@ -211,3 +211,16 @@
 - Increase the local Android `versionCode` from `2` to `3`. The published 1.1.0 APK carries `versionCode` `1793357554`, set by the release automation from the build time (REQ-019), so the public 1.2.0 APK is the release automation's build of the 1.2.0 commit, signed with the original release key (REQ-017); a build with the local code cannot update 1.1.0 installations.
 - Apple build numbers are unchanged; the release automation sets them from the build time.
 - Publish the release as Git tag `1.2.0` with a GitHub release whose notes list the pull requests merged since `1.1.0`, as for 1.1.0. The signed APK is attached by the owner of the release key.
+
+## REQ-027: iOS distribution through a new App Store Connect record
+
+- Distribute iOS builds with Bundle ID `au.com.bitcoininstitute.puritywallet` (REQ-016) through TestFlight, under a new App Store Connect app record for that Bundle ID. Testers install through TestFlight; Ad Hoc builds are not distributed.
+- Remove the previous record for `org.bitcoinpurity.puritywallet` (Apple ID `6826754569`). Only its owner used it, through the internal TestFlight builds `1.0.0 (1)` and `1.0.0 (2)`. The removal is irreversible, and `org.bitcoinpurity.puritywallet` is not used for a new Apple record. The Android package of the same name is unaffected.
+- The two apps do not share data: a tester of the previous app installs the new one and restores wallets from their backup.
+- The owner signs and uploads iOS builds locally; CI keeps producing unsigned artifacts (REQ-019).
+
+## REQ-028: Carry the Release entitlements in the CI iOS archive
+
+- After archiving without code signing (REQ-019), the iOS release workflow signs the archive ad hoc (identity `-`, no certificate or provisioning profile), from the inside out: the embedded frameworks, then the extensions, then the app. The app is signed with `ios/BlueWallet/BlueWalletRelease.entitlements`, `WidgetsExtension.appex` with `ios/WidgetsExtension.entitlements` and `QuickLookPreview.appex` with `ios/QuickLookPreview/QuickLookPreview.entitlements`; `QuickLookThumbnail.appex` and `Stickers.appex` have no entitlements. An embedded extension without such a decision fails the job.
+- Purpose: exporting the archive with the owner's distribution certificate keeps the App Group and push entitlements, so the owner uploads the CI archive to TestFlight (REQ-027) without rebuilding it. An archive without signatures exports without them.
+- CI still uses no signing credentials, provisioning profiles, keychains or secrets, and does not export or upload (amends REQ-019). The artifact keeps the name `unsigned-ios-archive`: it carries no distribution signature.

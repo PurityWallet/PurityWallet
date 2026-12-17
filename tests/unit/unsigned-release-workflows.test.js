@@ -25,6 +25,26 @@ beforeEach(() => {
 
 afterEach(() => fs.rmSync(directory, { recursive: true, force: true }));
 
+const APP = 'ios/build/PurityWallet.xcarchive/Products/Applications/BlueWallet.app';
+const IOS_EXTENSIONS = ['QuickLookPreview', 'QuickLookThumbnail', 'Stickers', 'WidgetsExtension'];
+
+const writeXcodebuild = extensions => {
+  const archive = extensions
+    ? [
+        'while [ "$#" -gt 0 ]; do\nif [ "$1" = "-archivePath" ]; then shift; archive="$1"; fi\nshift\ndone',
+        'app="$archive/Products/Applications/BlueWallet.app"',
+        'mkdir -p "$app/Frameworks/hermesvm.framework"\nprintf app > "$app/BlueWallet"',
+        ...extensions.map(name => `mkdir -p "$app/PlugIns/${name}.appex"`),
+      ].join('\n')
+    : 'exit 24';
+  fs.writeFileSync(
+    path.join(directory, 'bin/xcodebuild'),
+    `#!/bin/bash\nset -eu\nprintf '%s\\n' "$@" > xcode-arguments.txt\n${archive}\n`,
+    { mode: 0o755 },
+  );
+  fs.writeFileSync(path.join(directory, 'bin/codesign'), `#!/bin/bash\necho "$*" >> codesign-calls.txt\n`, { mode: 0o755 });
+};
+
 it.each([android, ios])('keeps master/manual builds and removes release-signing credentials and publishing', workflow => {
   expect(workflow.on).toEqual({
     push: { branches: ['master'] },
@@ -76,15 +96,7 @@ it.each([false, true])('archives iOS without signing or IPA export and propagate
   expect(ios.jobs['testflight-upload']).toBeUndefined();
   const step = ios.jobs.build.steps.find(item => item.name === 'Build Unsigned iOS Archive');
   expect(step).toBeDefined();
-  fs.writeFileSync(
-    path.join(directory, 'bin/xcodebuild'),
-    `#!/bin/bash\nset -eu\nprintf '%s\\n' "$@" > xcode-arguments.txt\n${
-      fail
-        ? 'exit 24'
-        : 'while [ "$#" -gt 0 ]; do\nif [ "$1" = "-archivePath" ]; then shift; archive="$1"; fi\nshift\ndone\nmkdir -p "$archive/Products/Applications/BlueWallet.app"\nprintf app > "$archive/Products/Applications/BlueWallet.app/BlueWallet"'
-    }\n`,
-    { mode: 0o755 },
-  );
+  writeXcodebuild(fail ? null : IOS_EXTENSIONS);
   const result = spawnSync('bash', ['-e', '-o', 'pipefail', '-c', step.run], {
     cwd: directory,
     env: environment,
@@ -109,7 +121,37 @@ it.each([false, true])('archives iOS without signing or IPA export and propagate
   });
   expect(archive.status).toBe(0);
   expect(archive.stdout).toContain('Products/Applications/BlueWallet.app/BlueWallet');
+  // Ad-hoc signatures carry the Release entitlements into the archive, inside-out, so that exporting it with a
+  // distribution certificate keeps the App Group and push entitlements (an unsigned archive exports without them).
+  expect(fs.readFileSync(path.join(directory, 'codesign-calls.txt'), 'utf8').trim().split('\n')).toEqual([
+    `--force --sign - ${APP}/Frameworks/hermesvm.framework`,
+    `--force --sign - --entitlements ios/QuickLookPreview/QuickLookPreview.entitlements ${APP}/PlugIns/QuickLookPreview.appex`,
+    `--force --sign - ${APP}/PlugIns/QuickLookThumbnail.appex`,
+    `--force --sign - ${APP}/PlugIns/Stickers.appex`,
+    `--force --sign - --entitlements ios/WidgetsExtension.entitlements ${APP}/PlugIns/WidgetsExtension.appex`,
+    `--force --sign - --entitlements ios/BlueWallet/BlueWalletRelease.entitlements ${APP}`,
+  ]);
+  for (const entitlements of [
+    'ios/QuickLookPreview/QuickLookPreview.entitlements',
+    'ios/WidgetsExtension.entitlements',
+    'ios/BlueWallet/BlueWalletRelease.entitlements',
+  ]) {
+    expect(fs.existsSync(path.join(root, entitlements))).toBe(true);
+  }
   const upload = ios.jobs.build.steps.find(item => item.name === 'Upload Unsigned iOS Archive');
   expect(upload.with.name).toBe('unsigned-ios-archive');
   expect(upload.with.path).toMatch(/^\$\{\{ steps\.build_app\.outputs\.archive_path \}\}$/);
+});
+
+it('fails the iOS archive when an embedded extension has no entitlements decision', () => {
+  const step = ios.jobs.build.steps.find(item => item.name === 'Build Unsigned iOS Archive');
+  writeXcodebuild([...IOS_EXTENSIONS, 'NewExtension']);
+  const result = spawnSync('bash', ['-e', '-o', 'pipefail', '-c', step.run], {
+    cwd: directory,
+    env: environment,
+    encoding: 'utf8',
+  });
+  expect(result.status).not.toBe(0);
+  expect(result.stderr).toContain('NewExtension.appex');
+  expect(fs.existsSync(environment.GITHUB_OUTPUT)).toBe(false);
 });

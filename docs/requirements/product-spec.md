@@ -105,7 +105,7 @@ The four-ABI universal 1.1.0/code-2 APK has been built with the original release
 
 ### Apple app record boundary
 
-The existing iOS 1.0.0 (2) IPA uses `org.bitcoinpurity.puritywallet` and was previously uploaded to TestFlight. Distribution using the selected new Apple Bundle ID `au.com.bitcoininstitute.puritywallet` requires a new App Store Connect record, matching signing/App Group capabilities, and matching APNs configuration; it cannot update the prior record. An Individual-to-Organization membership conversion alone does not require a Bundle ID change. These external account/app-record changes have not been performed.
+iOS builds for `au.com.bitcoininstitute.puritywallet` are distributed through TestFlight under a new App Store Connect record for that Bundle ID (REQ-027), with matching signing/App Group capabilities and APNs configuration. The previous record for `org.bitcoinpurity.puritywallet` (Apple ID `6826754569`), which only held the owner's internal TestFlight builds `1.0.0 (1)` and `1.0.0 (2)`, is removed; that Bundle ID is not used for a new Apple record. The apps share no data, so testers of the previous app restore wallets from backup. An Individual-to-Organization membership conversion alone does not require a Bundle ID change.
 
 ## Coinbase spendability
 
@@ -157,9 +157,9 @@ React Native 0.85.3's prebuilt `React.framework` and `ReactNativeDependencies.fr
 
 ## Unsigned CI release artifacts (REQ-019)
 
-Android CI builds a Release APK without a keystore or post-build signing and uploads it as `unsigned-apk`. iOS CI archives the Release app for a generic physical iOS device with code signing disabled, then uploads the `.xcarchive` as a compressed `unsigned-ios-archive` artifact. Both preserve the app version and timestamp-based build number.
+Android CI builds a Release APK without a keystore or post-build signing and uploads it as `unsigned-apk`. iOS CI archives the Release app for a generic physical iOS device with code signing disabled, signs the archive ad hoc from the inside out with the Release entitlements of the app and of the widget and Quick Look preview extensions (REQ-028), then uploads the `.xcarchive` as a compressed `unsigned-ios-archive` artifact. Both preserve the app version and timestamp-based build number.
 
-CI performs no Apple keychain/provisioning setup, App Store IPA export, or TestFlight upload. Unsigned artifacts require appropriate signing for installation/distribution; local/manual signed-release tools remain available. Native PR E2E checks, wallet behavior, identities, and production upgrade-signature requirements remain unchanged.
+CI performs no Apple keychain/provisioning setup, App Store IPA export, or TestFlight upload. Unsigned artifacts require appropriate signing for installation/distribution; local/manual signed-release tools remain available. The owner uploads the iOS archive to TestFlight by exporting it with `xcodebuild -exportArchive` and the `app-store-connect` method, which re-signs it with the distribution certificate and keeps the archived entitlements. Native PR E2E checks, wallet behavior, identities, and production upgrade-signature requirements remain unchanged.
 
 ## Upstream v8.0.4 baseline (REQ-023)
 

@@ -276,6 +276,19 @@ jobs:
             PROVISIONING_PROFILE_SPECIFIER="" \
             PROVISIONING_PROFILE="" \
             2>&1 | tee ios/build_logs/unsigned-archive.log
+          APP=ios/build/PurityWallet.xcarchive/Products/Applications/BlueWallet.app
+          for framework in "$APP"/Frameworks/*; do
+            codesign --force --sign - "$framework"
+          done
+          for extension in "$APP"/PlugIns/*.appex; do
+            case "$(basename "$extension")" in
+              QuickLookPreview.appex) codesign --force --sign - --entitlements ios/QuickLookPreview/QuickLookPreview.entitlements "$extension" ;;
+              WidgetsExtension.appex) codesign --force --sign - --entitlements ios/WidgetsExtension.entitlements "$extension" ;;
+              QuickLookThumbnail.appex | Stickers.appex) codesign --force --sign - "$extension" ;;
+              *) echo "No entitlements decision for $extension" >&2; exit 1 ;;
+            esac
+          done
+          codesign --force --sign - --entitlements ios/BlueWallet/BlueWalletRelease.entitlements "$APP"
           ARCHIVE_PATH="ios/build/PurityWallet-${PROJECT_VERSION}-${NEW_BUILD_NUMBER}-unsigned.xcarchive.tar.gz"
           tar -czf "$ARCHIVE_PATH" -C ios/build PurityWallet.xcarchive
           echo "archive_path=$ARCHIVE_PATH" >> "$GITHUB_OUTPUT"
