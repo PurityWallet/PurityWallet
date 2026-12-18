@@ -136,9 +136,11 @@ it('grants the requested scopes on the accounts the User chooses among those req
   await waitFor(() => getByTestId('PwcAccount-w1'));
   assert.strictEqual(queryByTestId('PwcAccount-w2'), null);
 
+  expect(getByTestId('PwcApprove')).toBeDisabled();
   fireEvent.press(getByTestId('PwcApprove'));
   expect(prompt.grant).not.toHaveBeenCalled();
   fireEvent.press(getByTestId('PwcAccount-w1'));
+  expect(getByTestId('PwcApprove')).toBeEnabled();
   fireEvent.press(getByTestId('PwcApprove'));
   expect(prompt.grant).toHaveBeenCalledWith({
     network: 'mainnet',

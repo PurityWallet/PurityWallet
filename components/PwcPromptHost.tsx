@@ -71,7 +71,6 @@ const PermissionView = ({ prompt, answer, reject, wallets }: ViewProps<Permissio
   );
   const toggle = (walletId: string) => setChosen(c => (c.includes(walletId) ? c.filter(id => id !== walletId) : [...c, walletId]));
   const grant = () => {
-    if (chosen.length === 0) return;
     const granted = offered.filter(w => chosen.includes(w.walletId));
     answer(() =>
       prompt.grant({
@@ -112,7 +111,7 @@ const PermissionView = ({ prompt, answer, reject, wallets }: ViewProps<Permissio
           onPress={() => toggle(w.walletId)}
         />
       ))}
-      <Actions onApprove={grant} onReject={reject} />
+      <Actions onApprove={grant} onReject={reject} approveDisabled={chosen.length === 0} />
     </>
   );
 };
@@ -172,11 +171,11 @@ const MessageView = ({ prompt, answer, reject, wallets }: ViewProps<MessageSignP
   </>
 );
 
-const Actions = ({ onApprove, onReject }: { onApprove: () => void; onReject: () => void }) => {
+const Actions = ({ onApprove, onReject, approveDisabled }: { onApprove: () => void; onReject: () => void; approveDisabled?: boolean }) => {
   const { colors } = useTheme();
   return (
     <View style={styles.actions}>
-      <Button testID="PwcApprove" title={loc.pwc.approve} onPress={onApprove} />
+      <Button testID="PwcApprove" title={loc.pwc.approve} onPress={onApprove} disabled={approveDisabled} />
       <View style={styles.gap} />
       <Button
         testID="PwcReject"
