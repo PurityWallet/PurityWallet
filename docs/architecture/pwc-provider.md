@@ -40,7 +40,7 @@ Mac Catalyst: neither xcframework has a Mac Catalyst slice. `ios/Podfile` moves 
 - **UTXOs:** the same classification as the balance gives `spendable` and `restrictions`; `blockHeight` is present when confirmed.
 - **Transactions:** `getTransactions()`; `confirmed` with a block height when confirmations ≥ 1, else `unconfirmed`; the fee only when every input value is known.
 - **PSBT creation:** `fetchUtxo()`, then `createTransaction(utxos, targets, ceil(feeRate / 1000) sat/vB, change address, sequence, skipSigning)` with spendable UTXOs minus the reserved ones, restricted to `selected` when given. `vsize` is coinselect's estimate; change indexes are the outputs paid to the change address.
-- **PSBT signing:** each requested input's previous output script gives the address and its private key; the input is signed with `SIGHASH_ALL`.
+- **PSBT signing:** each requested input's previous output script gives the address and its private key; the input is signed with `SIGHASH_ALL`. The SDK signs P2WPKH inputs only (otherwise `UNSUPPORTED_SCRIPT`), so P2PKH accounts leave `psbt.create` and `psbt.sign` out of their methods and the SDK refuses both with `UNSUPPORTED_OPERATION`.
 - **Messages:** BIP-322 simple (`class/bip322.ts`) for P2WPKH, `bitcoinjs-message` without the SegWit header for P2PKH.
 - **Broadcast:** `BlueElectrum.broadcastV2`; a rejection becomes `TRANSACTION_REJECTED`.
 

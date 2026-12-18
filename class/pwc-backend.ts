@@ -52,6 +52,8 @@ const METHODS = [
   'message.sign',
   'transaction.broadcast',
 ];
+// The SDK signs P2WPKH inputs only, so P2PKH accounts do not offer PSBTs.
+const P2PKH_METHODS = METHODS.filter(m => !m.startsWith('psbt.'));
 
 type EligibleWallet =
   | HDSegwitBech32Wallet
@@ -136,7 +138,7 @@ export class PwcWalletBackend implements WalletBackend {
       network: NETWORK,
       canSign: true,
       scriptType: account.scriptType,
-      methods: METHODS,
+      methods: account.scriptType === 'p2wpkh' ? METHODS : P2PKH_METHODS,
     };
   }
 

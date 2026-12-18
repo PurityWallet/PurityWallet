@@ -183,7 +183,7 @@ PWC is offered on iOS and on Android devices whose primary ABI is `arm64-v8a` or
 
 ### Wallets
 
-Single-signature HD wallets with private keys and P2WPKH or P2PKH scripts are offered, one account each, on network `mainnet`. Watch-only, multisig, Taproot, nested SegWit, single-address and Lightning wallets are not. Wallet and account identifiers are opaque hashes of the wallet ID. Each account supports `account.getBalance`, `address.getReceiveAddress`, `address.list`, `utxo.list`, `transaction.list`, `transaction.get`, `psbt.create`, `psbt.sign`, `message.sign` and `transaction.broadcast`. Message signatures use BIP-322 simple for P2WPKH and the legacy format for P2PKH. PSBTs are built with the wallet's coin selection, change address and Coinbase spendability rule.
+Single-signature HD wallets with private keys and P2WPKH or P2PKH scripts are offered, one account each, on network `mainnet`. Watch-only, multisig, Taproot, nested SegWit, single-address and Lightning wallets are not. Wallet and account identifiers are opaque hashes of the wallet ID. Each account supports `account.getBalance`, `address.getReceiveAddress`, `address.list`, `utxo.list`, `transaction.list`, `transaction.get`, `message.sign` and `transaction.broadcast`; P2WPKH accounts also support `psbt.create` and `psbt.sign`, which the SDK cannot sign for P2PKH. Message signatures use BIP-322 simple for P2WPKH and the legacy format for P2PKH. PSBTs are built with the wallet's coin selection, change address and Coinbase spendability rule.
 
 ### Pairing and review
 
