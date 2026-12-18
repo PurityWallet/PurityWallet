@@ -88,7 +88,7 @@ PurityWallet implements PWC-CORE-001 v0.2.1 and the Provider side of PWC-TRANSPO
 |---|---|
 | Network | `mainnet` |
 | Script types | `p2wpkh`, `p2pkh` |
-| Account methods | `account.getBalance`, `address.getReceiveAddress`, `address.list`, `utxo.list`, `transaction.list`, `transaction.get`, `psbt.create`, `psbt.sign`, `message.sign`, `transaction.broadcast` |
+| Account methods | `account.getBalance`, `address.getReceiveAddress`, `address.list`, `utxo.list`, `transaction.list`, `transaction.get`, `psbt.create` (P2WPKH only), `psbt.sign` (P2WPKH only), `message.sign`, `transaction.broadcast` |
 | Message formats | `bip322-simple` for P2WPKH accounts, `legacy` for P2PKH accounts |
 | Identifiers | `wallet_id` `w` + 32 hex characters; `account_id` `<wallet_id>:0`; stable for a wallet on a device, not across devices |
 | Events | Not sent (`Provider.notify` is not called) |

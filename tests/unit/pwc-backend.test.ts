@@ -157,7 +157,12 @@ describe('PwcWalletBackend', () => {
       scriptType: 'p2wpkh',
       methods: METHODS,
     });
-    assert.strictEqual((await backend.account(p2pkh.accountIds[0]))!.scriptType, 'p2pkh');
+    const described = (await backend.account(p2pkh.accountIds[0]))!;
+    assert.strictEqual(described.scriptType, 'p2pkh');
+    assert.deepStrictEqual(
+      described.methods,
+      METHODS.filter(m => m !== 'psbt.create' && m !== 'psbt.sign'),
+    );
     assert.strictEqual(await backend.account('w00:0'), undefined);
   });
 
