@@ -232,3 +232,9 @@
 - Apple build numbers are unchanged; the release automation sets them from the build time.
 - Publish the release as Git tag `1.2.1` with a GitHub release whose notes list the pull requests merged since `1.2.0`. The signed APK is attached by the owner of the release key.
 - Submit the iOS 1.2.1 build for App Store review under the App Store Connect record of REQ-027, so iOS is distributed through the App Store as well as TestFlight (amends REQ-027). The owner exports and uploads the CI archive (REQ-028) and submits it.
+
+## REQ-030: Remove the iMessage sticker extension
+
+- Remove the `Stickers` iMessage sticker pack extension from the iOS app, together with its `.Stickers` identifier (supersedes the `.Stickers` suffix in REQ-016). Its pack carried a BlueWallet-branded sticker, and an App Store submission of an app with an iMessage extension needs iMessage screenshots.
+- The ad hoc signing of the CI iOS archive (REQ-028), fastlane match, the export options and the iOS end-to-end workflow no longer list the extension.
+- The 1.2.1 release (REQ-029) includes this removal.

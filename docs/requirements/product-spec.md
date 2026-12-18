@@ -6,7 +6,7 @@ The canonical repository belongs to the GitHub organization `PurityWallet`: `htt
 
 The product is presented to users as **PurityWallet** on iOS, Android, macOS Catalyst, launch surfaces, in-app localized copy, and app-store metadata. Its app, splash, and in-app brand artwork uses a PurityWallet-specific blue colorway of the Bitcoin Purity mark so it is visually distinct from the gold Purity Node identity.
 
-Android retains application identity `org.bitcoinpurity.puritywallet` and preference namespace `group.io.bluewallet.bluewallet` for upgrades of already distributed APKs. iOS/macOS use `au.com.bitcoininstitute.puritywallet`; Apple extensions retain `.Stickers` and `.MarketWidget`, and Apple App Group/preference clients use `group.au.com.bitcoininstitute.puritywallet`. Shared JavaScript selects the preference namespace per platform. Native target/module names, URL schemes, wallet formats, service endpoints, and upstream dependency references retain their current values.
+Android retains application identity `org.bitcoinpurity.puritywallet` and preference namespace `group.io.bluewallet.bluewallet` for upgrades of already distributed APKs. iOS/macOS use `au.com.bitcoininstitute.puritywallet`; Apple extensions retain `.MarketWidget` (the `.Stickers` extension was removed in REQ-030), and Apple App Group/preference clients use `group.au.com.bitcoininstitute.puritywallet`. Shared JavaScript selects the preference namespace per platform. Native target/module names, URL schemes, wallet formats, service endpoints, and upstream dependency references retain their current values.
 
 ### Acceptance criteria
 
@@ -15,7 +15,7 @@ Android retains application identity `org.bitcoinpurity.puritywallet` and prefer
 - iOS, macOS Catalyst, Android, splash, in-app, and store icon assets derive from one 1024 px PurityWallet blue master icon.
 - The mark geometry and silver/white faceted center remain recognizable while gold accents are replaced by a saturated cobalt/electric-blue palette.
 - Android retains `org.bitcoinpurity.puritywallet` for application ID/code namespace; iOS/macOS main app Bundle IDs use `au.com.bitcoininstitute.puritywallet`.
-- Apple extensions use `au.com.bitcoininstitute.puritywallet.Stickers` and `au.com.bitcoininstitute.puritywallet.MarketWidget`; Apple entitlements and preference clients use `group.au.com.bitcoininstitute.puritywallet`, while Android preference clients retain `group.io.bluewallet.bluewallet`. URL schemes, native module names, wallet formats, and network settings remain compatible.
+- Apple extensions use `au.com.bitcoininstitute.puritywallet.MarketWidget`; Apple entitlements and preference clients use `group.au.com.bitcoininstitute.puritywallet`, while Android preference clients retain `group.io.bluewallet.bluewallet`. URL schemes, native module names, wallet formats, and network settings remain compatible.
 - Android APK updates retain the original package, compatible app-signing identity, and data directory; build 1.2.1 uses local `versionCode` 4, with release automation required to exceed the highest previously distributed code (`1797446994` in the published 1.2.0 APK). Apple builds with changed Bundle IDs/App Groups remain separate apps and require backup/import. The experimental Android app under `au.com.bitcoininstitute.puritywallet` remains separate and is not automatically migrated.
 
 ### Android application identity

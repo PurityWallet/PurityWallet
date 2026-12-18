@@ -26,7 +26,7 @@ beforeEach(() => {
 afterEach(() => fs.rmSync(directory, { recursive: true, force: true }));
 
 const APP = 'ios/build/PurityWallet.xcarchive/Products/Applications/BlueWallet.app';
-const IOS_EXTENSIONS = ['QuickLookPreview', 'QuickLookThumbnail', 'Stickers', 'WidgetsExtension'];
+const IOS_EXTENSIONS = ['QuickLookPreview', 'QuickLookThumbnail', 'WidgetsExtension'];
 
 const writeXcodebuild = extensions => {
   const archive = extensions
@@ -127,7 +127,6 @@ it.each([false, true])('archives iOS without signing or IPA export and propagate
     `--force --sign - ${APP}/Frameworks/hermesvm.framework`,
     `--force --sign - --entitlements ios/QuickLookPreview/QuickLookPreview.entitlements ${APP}/PlugIns/QuickLookPreview.appex`,
     `--force --sign - ${APP}/PlugIns/QuickLookThumbnail.appex`,
-    `--force --sign - ${APP}/PlugIns/Stickers.appex`,
     `--force --sign - --entitlements ios/WidgetsExtension.entitlements ${APP}/PlugIns/WidgetsExtension.appex`,
     `--force --sign - --entitlements ios/BlueWallet/BlueWalletRelease.entitlements ${APP}`,
   ]);

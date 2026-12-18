@@ -13,7 +13,7 @@ it('reports the npm package version in the lockfile, Android and every Apple app
     .slice(1)
     .map(settings => settings.slice(0, settings.indexOf('\n\t\t\t};')))
     .filter(settings => settings.includes('MARKETING_VERSION') && !/PRODUCT_BUNDLE_IDENTIFIER = [\w.]+Tests;/.test(settings));
-  expect(appleTargets).toHaveLength(12);
+  expect(appleTargets).toHaveLength(10);
   for (const settings of appleTargets) {
     expect(settings).toContain(`MARKETING_VERSION = ${version};`);
   }

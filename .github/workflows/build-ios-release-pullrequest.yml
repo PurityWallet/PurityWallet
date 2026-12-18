@@ -284,7 +284,7 @@ jobs:
             case "$(basename "$extension")" in
               QuickLookPreview.appex) codesign --force --sign - --entitlements ios/QuickLookPreview/QuickLookPreview.entitlements "$extension" ;;
               WidgetsExtension.appex) codesign --force --sign - --entitlements ios/WidgetsExtension.entitlements "$extension" ;;
-              QuickLookThumbnail.appex | Stickers.appex) codesign --force --sign - "$extension" ;;
+              QuickLookThumbnail.appex) codesign --force --sign - "$extension" ;;
               *) echo "No entitlements decision for $extension" >&2; exit 1 ;;
             esac
           done
