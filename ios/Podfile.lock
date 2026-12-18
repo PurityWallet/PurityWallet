@@ -65,6 +65,8 @@ PODS:
     - ReactCommon/turbomodule/core
     - ReactNativeDependencies
     - Yoga
+  - PwcProviderRn (0.1.0):
+    - UbjsReactNative
   - RCT-Folly (2024.11.18.00):
     - RCT-Folly/Default (= 2024.11.18.00)
     - ReactNativeDependencies
@@ -2471,6 +2473,29 @@ PODS:
     - Yoga
   - SocketRocket (0.7.1):
     - ReactNativeDependencies
+  - UbjsReactNative (0.31.0-8):
+    - hermes-engine
+    - RCTRequired
+    - RCTTypeSafety
+    - React-bridging
+    - React-Core
+    - React-Core-prebuilt
+    - React-cxxstableapi
+    - React-debug
+    - React-Fabric
+    - React-featureflags
+    - React-graphics
+    - React-ImageManager
+    - React-jsi
+    - React-NativeModulesApple
+    - React-RCTFabric
+    - React-renderercss
+    - React-rendererdebug
+    - React-utils
+    - ReactCodegen
+    - ReactCommon/turbomodule/core
+    - ReactNativeDependencies
+    - Yoga
   - Yoga (0.0.0):
     - React-Core-prebuilt
 
@@ -2485,6 +2510,7 @@ DEPENDENCIES:
   - glog (from `build/rndeps-facades/glog`)
   - hermes-engine (from `../node_modules/react-native/sdks/hermes-engine/hermes-engine.podspec`)
   - lottie-react-native (from `../node_modules/lottie-react-native`)
+  - "PwcProviderRn (from `../node_modules/@bitcoinpurity/pwc-provider-rn`)"
   - RCT-Folly (from `build/rndeps-facades/RCT-Folly`)
   - RCTDeprecation (from `build/rncore-facades/RCTDeprecation`)
   - RCTRequired (from `build/rncore-facades/RCTRequired`)
@@ -2601,6 +2627,7 @@ DEPENDENCIES:
   - RNSVG (from `../node_modules/react-native-svg`)
   - RNWorklets (from `../node_modules/react-native-worklets`)
   - SocketRocket (from `build/rndeps-facades/SocketRocket`)
+  - "UbjsReactNative (from `../node_modules/@ubjs/react-native`)"
   - Yoga (from `build/rncore-facades/Yoga`)
 
 SPEC REPOS:
@@ -2630,6 +2657,8 @@ EXTERNAL SOURCES:
     :tag: hermes-v260318099.0.5
   lottie-react-native:
     :path: "../node_modules/lottie-react-native"
+  PwcProviderRn:
+    :path: "../node_modules/@bitcoinpurity/pwc-provider-rn"
   RCT-Folly:
     :path: build/rndeps-facades/RCT-Folly
   RCTDeprecation:
@@ -2860,6 +2889,8 @@ EXTERNAL SOURCES:
     :path: "../node_modules/react-native-worklets"
   SocketRocket:
     :path: build/rndeps-facades/SocketRocket
+  UbjsReactNative:
+    :path: "../node_modules/@ubjs/react-native"
   Yoga:
     :path: build/rncore-facades/Yoga
 
@@ -2876,6 +2907,7 @@ SPEC CHECKSUMS:
   hermes-engine: 79484fc4e58f328d01b9339ef899ca633d3702ee
   lottie-ios: 8f959969761e9c45d70353667d00af0e5b9cadb3
   lottie-react-native: e7f8565b0128379bcbd023886551f926fc595b13
+  PwcProviderRn: 7edff5e7b19db0b89db732b982141a17b5b24241
   RCT-Folly: 82921e585c0400eda46fac1068297aa9dfb035e4
   RCTDeprecation: c62b9b3fbf0d26b76755f3ebd1c913a4fb469dde
   RCTRequired: d0563e2484633b657976195f0543e180133afd3a
@@ -2968,7 +3000,7 @@ SPEC CHECKSUMS:
   React-viewtransitionnativemodule: 31dae72887e60de89cf6e1c8def004fdfe554119
   React-webperformancenativemodule: c376d2e7367b3c0d65df3b60ff162554791e7f92
   ReactAppDependencyProvider: 2dbb2d65f3a487b8a69449f5b1b12b44656d2204
-  ReactCodegen: dcf5a4f7b5fddbe2371c5c6715f5761cf081437c
+  ReactCodegen: 85f8173ad6674a876a81c9bfc9ea689cabcfa9c4
   ReactCommon: b63ce798b898ed77c6cfdeb80b18080161f52ed5
   ReactNativeCameraKit: 828fb284226257b33c5cb3c2dec17f4a97dc88c9
   ReactNativeDependencies: a5164c3ebbe90d992022b5d9cbabbf770a6d7d05
@@ -2991,8 +3023,9 @@ SPEC CHECKSUMS:
   RNSVG: c35beed3dcf6fd14b50ca1fc0d4214a17ec5334d
   RNWorklets: 488806637a21eb17812a48dadca7cb8c698c8cfd
   SocketRocket: 37aec555668fb852ec12e3c0de59a86ca58f0871
+  UbjsReactNative: 24878413ca4988979583f7e13f38ce649653f5a3
   Yoga: d1c536142c5ff8ec8cd856ab2a7c227a1d875c8e
 
-PODFILE CHECKSUM: de65c7927bcb12c344046459348feef39e9b2dda
+PODFILE CHECKSUM: 4734d9a7297fd3a25adc38ad0fd8343b97c1d42a
 
 COCOAPODS: 1.17.0
