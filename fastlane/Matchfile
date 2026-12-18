@@ -10,7 +10,6 @@ type(ENV["MATCH_TYPE"] || "appstore")
 # App identifiers for all BlueWallet apps
 app_identifier([
   "au.com.bitcoininstitute.puritywallet",
-  "au.com.bitcoininstitute.puritywallet.Stickers",
   "au.com.bitcoininstitute.puritywallet.MarketWidget",
   "au.com.bitcoininstitute.puritywallet.ShareExtension",
   "au.com.bitcoininstitute.puritywallet.QuickLookPreview",

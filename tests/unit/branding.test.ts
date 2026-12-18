@@ -74,7 +74,6 @@ describe('PurityWallet visible branding', () => {
     expect(read('screen/settings/About.tsx')).toContain('details?id=org.bitcoinpurity.puritywallet');
     const appleProject = read('ios/BlueWallet.xcodeproj/project.pbxproj');
     expect(appleProject).toContain('PRODUCT_BUNDLE_IDENTIFIER = au.com.bitcoininstitute.puritywallet;');
-    expect(appleProject).toContain('PRODUCT_BUNDLE_IDENTIFIER = au.com.bitcoininstitute.puritywallet.Stickers;');
     expect(appleProject).toContain('PRODUCT_BUNDLE_IDENTIFIER = au.com.bitcoininstitute.puritywallet.MarketWidget;');
     expect(appleProject).not.toContain('PRODUCT_BUNDLE_IDENTIFIER = io.bluewallet.bluewallet');
     const sharedGroup = 'group.au.com.bitcoininstitute.puritywallet';

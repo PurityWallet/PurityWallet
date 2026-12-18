@@ -7,7 +7,7 @@ PurityWallet separates its public brand from inherited compatibility identifiers
 - Canonical artwork source: `img/puritywallet-logo.png`, a blue PurityWallet-specific derivative of the Bitcoin Purity mark
 - Android application identity: `org.bitcoinpurity.puritywallet` (retained for existing APK upgrades)
 - Apple main application identity: `au.com.bitcoininstitute.puritywallet`
-- Apple extensions: `.Stickers`, `.MarketWidget`, and (from upstream v8.0.4) `.ShareExtension`, `.QuickLookPreview`, `.QuickLookThumbnail`
+- Apple extensions: `.MarketWidget` and (from upstream v8.0.4) `.ShareExtension`, `.QuickLookPreview`, `.QuickLookThumbnail`
 - Apple App Group/preference namespace: `group.au.com.bitcoininstitute.puritywallet`
 - Android preference namespace: `group.io.bluewallet.bluewallet` (retained for existing settings/widget/privacy data)
 - Compatibility boundary: URL schemes, native target/module names, wallet formats and upstream dependency coordinates remain unchanged. Notification ownership is the service migration described below.

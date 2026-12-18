@@ -22,8 +22,6 @@
 	<dict>
 		<key>au.com.bitcoininstitute.puritywallet</key>
 		<string>match AppStore au.com.bitcoininstitute.puritywallet</string>
-		<key>au.com.bitcoininstitute.puritywallet.Stickers</key>
-		<string>match AppStore au.com.bitcoininstitute.puritywallet.Stickers</string>
 		<key>au.com.bitcoininstitute.puritywallet.MarketWidget</key>
 		<string>match AppStore au.com.bitcoininstitute.puritywallet.MarketWidget</string>
 		<key>au.com.bitcoininstitute.puritywallet.QuickLookPreview</key>

@@ -2,7 +2,6 @@
 def app_identifiers
   [
     "au.com.bitcoininstitute.puritywallet",
-    "au.com.bitcoininstitute.puritywallet.Stickers",
     "au.com.bitcoininstitute.puritywallet.MarketWidget",
     "au.com.bitcoininstitute.puritywallet.QuickLookPreview",
     "au.com.bitcoininstitute.puritywallet.QuickLookThumbnail"
