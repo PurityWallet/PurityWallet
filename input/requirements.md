@@ -224,3 +224,11 @@
 - After archiving without code signing (REQ-019), the iOS release workflow signs the archive ad hoc (identity `-`, no certificate or provisioning profile), from the inside out: the embedded frameworks, then the extensions, then the app. The app is signed with `ios/BlueWallet/BlueWalletRelease.entitlements`, `WidgetsExtension.appex` with `ios/WidgetsExtension.entitlements` and `QuickLookPreview.appex` with `ios/QuickLookPreview/QuickLookPreview.entitlements`; `QuickLookThumbnail.appex` and `Stickers.appex` have no entitlements. An embedded extension without such a decision fails the job.
 - Purpose: exporting the archive with the owner's distribution certificate keeps the App Group and push entitlements, so the owner uploads the CI archive to TestFlight (REQ-027) without rebuilding it. An archive without signatures exports without them.
 - CI still uses no signing credentials, provisioning profiles, keychains or secrets, and does not export or upload (amends REQ-019). The artifact keeps the name `unsigned-ios-archive`: it carries no distribution signature.
+
+## REQ-029: PurityWallet 1.2.1 version and App Store submission
+
+- Set the app's public version to `1.2.1` consistently in Android, the iOS/macOS app and extension targets, and root npm package metadata (supersedes the version in REQ-026). The `ShareExtensionTests` test target keeps its own version.
+- Increase the local Android `versionCode` from `3` to `4`. The published 1.2.0 APK carries the release automation's `versionCode` `1797446994`, so the public 1.2.1 APK is the release automation's build of the 1.2.1 commit, signed with the original release key (REQ-017).
+- Apple build numbers are unchanged; the release automation sets them from the build time.
+- Publish the release as Git tag `1.2.1` with a GitHub release whose notes list the pull requests merged since `1.2.0`. The signed APK is attached by the owner of the release key.
+- Submit the iOS 1.2.1 build for App Store review under the App Store Connect record of REQ-027, so iOS is distributed through the App Store as well as TestFlight (amends REQ-027). The owner exports and uploads the CI archive (REQ-028) and submits it.
