@@ -1,6 +1,6 @@
 {
   "name": "bluewallet",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "packageManager": "npm@12.2.2",
   "license": "MIT",
   "repository": {

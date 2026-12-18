@@ -16,7 +16,7 @@ Android retains application identity `org.bitcoinpurity.puritywallet` and prefer
 - The mark geometry and silver/white faceted center remain recognizable while gold accents are replaced by a saturated cobalt/electric-blue palette.
 - Android retains `org.bitcoinpurity.puritywallet` for application ID/code namespace; iOS/macOS main app Bundle IDs use `au.com.bitcoininstitute.puritywallet`.
 - Apple extensions use `au.com.bitcoininstitute.puritywallet.Stickers` and `au.com.bitcoininstitute.puritywallet.MarketWidget`; Apple entitlements and preference clients use `group.au.com.bitcoininstitute.puritywallet`, while Android preference clients retain `group.io.bluewallet.bluewallet`. URL schemes, native module names, wallet formats, and network settings remain compatible.
-- Android APK updates retain the original package, compatible app-signing identity, and data directory; build 1.2.0 uses local `versionCode` 3, with release automation required to exceed the highest previously distributed code (`1793357554` in the published 1.1.0 APK). Apple builds with changed Bundle IDs/App Groups remain separate apps and require backup/import. The experimental Android app under `au.com.bitcoininstitute.puritywallet` remains separate and is not automatically migrated.
+- Android APK updates retain the original package, compatible app-signing identity, and data directory; build 1.2.1 uses local `versionCode` 4, with release automation required to exceed the highest previously distributed code (`1797446994` in the published 1.2.0 APK). Apple builds with changed Bundle IDs/App Groups remain separate apps and require backup/import. The experimental Android app under `au.com.bitcoininstitute.puritywallet` remains separate and is not automatically migrated.
 
 ### Android application identity
 
@@ -95,7 +95,7 @@ All seven replay-check strings must be translated in each of the app's 71 suppor
 
 ## Release version
 
-PurityWallet reports public version `1.2.0` in Android and all iOS/macOS app and extension configurations (REQ-026). Root npm package and lockfile versions match; a unit test keeps them equal. Build-number configuration and application identities are retained. The published 1.1.0 APK carries the release automation's time-based `versionCode` `1793357554`, so the public 1.2.0 APK is the release automation's build of the 1.2.0 commit signed with the original release key, published under Git tag `1.2.0`.
+PurityWallet reports public version `1.2.1` in Android and all iOS/macOS app and extension configurations (REQ-029). Root npm package and lockfile versions match; a unit test keeps them equal. Build-number configuration and application identities are retained. The published 1.2.0 APK carries the release automation's time-based `versionCode` `1797446994`, so the public 1.2.1 APK is the release automation's build of the 1.2.1 commit signed with the original release key, published under Git tag `1.2.1`.
 
 ### Android distribution compatibility
 
@@ -105,7 +105,7 @@ The four-ABI universal 1.1.0/code-2 APK has been built with the original release
 
 ### Apple app record boundary
 
-iOS builds for `au.com.bitcoininstitute.puritywallet` are distributed through TestFlight under a new App Store Connect record for that Bundle ID (REQ-027), with matching signing/App Group capabilities and APNs configuration. The previous record for `org.bitcoinpurity.puritywallet` (Apple ID `6826754569`), which only held the owner's internal TestFlight builds `1.0.0 (1)` and `1.0.0 (2)`, is removed; that Bundle ID is not used for a new Apple record. The apps share no data, so testers of the previous app restore wallets from backup. An Individual-to-Organization membership conversion alone does not require a Bundle ID change.
+iOS builds for `au.com.bitcoininstitute.puritywallet` are distributed through TestFlight under a new App Store Connect record for that Bundle ID (REQ-027), and from 1.2.1 through the App Store as well (REQ-029), with matching signing/App Group capabilities and APNs configuration. The previous record for `org.bitcoinpurity.puritywallet` (Apple ID `6826754569`), which only held the owner's internal TestFlight builds `1.0.0 (1)` and `1.0.0 (2)`, is removed; that Bundle ID is not used for a new Apple record. The apps share no data, so testers of the previous app restore wallets from backup. An Individual-to-Organization membership conversion alone does not require a Bundle ID change.
 
 ## Coinbase spendability
 

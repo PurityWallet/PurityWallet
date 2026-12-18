@@ -48,7 +48,7 @@ Version `1.1.0` is declared in Android `versionName`, each Apple target's `MARKE
 
 Android public updates must retain the published app-signing identity. The public 1.0.0 signing certificate differs from the local test certificate; an unsigned release candidate and local test-signed upgrade are distinct artifacts. `versionCode` is 2 for the local 1.1.0 update, and CI overrides must exceed prior distributed codes.
 
-The prior iOS/TestFlight 1.0.0 (2) artifact uses `org.bitcoinpurity.puritywallet`. The new Apple ID has its own App Store Connect record and is distributed through TestFlight (REQ-027), with corresponding signing, App Group, and APNs setup; the previous record is removed and its Bundle ID is not reused for Apple. Existing external push assets were not migrated by this source change.
+The prior iOS/TestFlight 1.0.0 (2) artifact uses `org.bitcoinpurity.puritywallet`. The new Apple ID has its own App Store Connect record and is distributed through TestFlight (REQ-027) and, from 1.2.1, the App Store (REQ-029), with corresponding signing, App Group, and APNs setup; the previous record is removed and its Bundle ID is not reused for Apple. Existing external push assets were not migrated by this source change.
 
 The original public release keystore has been recovered and its certificate matched against the public 1.0.0 APK. The signed 1.1.0/code-2 ARM64 artifact passed an independent in-place upgrade from that public APK. The universal release uses the existing four-ABI Gradle configuration (`armeabi-v7a`, `arm64-v8a`, `x86`, `x86_64`) and the same package, data namespace, and release signing identity.
 
