@@ -128,6 +128,12 @@ describe('QRCode', () => {
     expect(anyInside).toBe(false);
   });
 
+  it('draws the PurityWallet logo in the centre', () => {
+    mockEncodeQR.mockReturnValue(makeMatrix(33, false));
+    const { getByTestId } = render(<QRCode value={uniqueValue()} size={350} isMenuAvailable={false} />);
+    expect(getByTestId('qr-logo-image').props.href.testUri).toMatch(/\/img\/puritywallet-logo\.png$/);
+  });
+
   it('does not render the logo image when isLogoRendered is false', () => {
     mockEncodeQR.mockReturnValue(makeMatrix(21, false));
     const { queryByTestId } = render(<QRCode value={uniqueValue()} size={200} isLogoRendered={false} isMenuAvailable={false} />);

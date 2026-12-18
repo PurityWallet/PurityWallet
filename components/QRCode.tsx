@@ -263,7 +263,7 @@ const QRCode: React.FC<QRCodeProps> = ({
             <Rect testID="qr-logo-backdrop" x={backdropX} y={backdropY} width={backdropSize} height={backdropSize} fill={LOGO_BACKGROUND} />
             <SvgImage
               testID="qr-logo-image"
-              href={require('../img/qr-code.png')}
+              href={require('../img/puritywallet-logo.png')}
               x={logoCenter - logoSize / 2}
               y={logoCenter - logoSize / 2}
               width={logoSize}
