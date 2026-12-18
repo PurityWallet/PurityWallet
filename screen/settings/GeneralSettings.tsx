@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Platform } from 'react-native';
 import { openSettings } from 'react-native-permissions';
-import A from '../../blue_modules/analytics';
 import loc from '../../loc';
 import { useStorage } from '../../hooks/context/useStorage';
 import { useSettings } from '../../hooks/context/useSettings';
@@ -53,7 +52,6 @@ const GeneralSettings: React.FC = () => {
       setIsLoading(SettingsPrivacySection.All);
       try {
         setDoNotTrackStorage(value);
-        A.setOptOut(value);
       } catch (e) {
         console.debug('onDoNotTrackValueChange catch', e);
       }

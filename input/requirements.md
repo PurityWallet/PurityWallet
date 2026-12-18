@@ -238,3 +238,10 @@
 - Remove the `Stickers` iMessage sticker pack extension from the iOS app, together with its `.Stickers` identifier (supersedes the `.Stickers` suffix in REQ-016). Its pack carried a BlueWallet-branded sticker, and an App Store submission of an app with an iMessage extension needs iMessage screenshots.
 - The ad hoc signing of the CI iOS archive (REQ-028), fastlane match, the export options and the iOS end-to-end workflow no longer list the extension.
 - The 1.2.1 release (REQ-029) includes this removal.
+
+## REQ-031: Disable Bugsnag error reporting
+
+- The app sends no crash reports, error details or diagnostic data to Bugsnag. The Bugsnag API key inherited from upstream belongs to BlueWallet's Bugsnag project, so reports from PurityWallet would reach BlueWallet.
+- Bugsnag is not started on iOS, Mac Catalyst or Android, and the API key is removed from the iOS app, the iOS widget and the Android manifest. Android builds no longer apply the Bugsnag Gradle plugin, which uploads build symbols.
+- The privacy policy states that the app sends no error diagnostics. The Disable Analytics setting keeps its other effects.
+- The 1.2.1 release (REQ-029) includes this change.
