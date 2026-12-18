@@ -41,3 +41,4 @@
 - [TASK-039: Enable PWC delegation](TASK-039.md) — REQ-025; delegator pairings, website prompts and per-website revocation.
 - [TASK-040: Public version 1.2.1 and App Store submission](TASK-040.md) — REQ-029; the public APK must exceed the published 1.2.0 `versionCode` 1797446994, and iOS 1.2.1 is submitted for App Store review.
 - [TASK-041: Remove the iMessage sticker extension](TASK-041.md) — REQ-030; the sticker pack carried a BlueWallet-branded sticker, and App Store review of an iMessage extension needs iMessage screenshots.
+- [TASK-042: Disable Bugsnag error reporting](TASK-042.md) — REQ-031; the inherited API key belongs to BlueWallet's Bugsnag project.

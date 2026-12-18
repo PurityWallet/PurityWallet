@@ -1,6 +1,6 @@
 # PurityWallet Privacy Policy
 
-**Effective date: October 25, 2026**
+**Effective date: December 19, 2026**
 
 PurityWallet is a self-custody Bitcoin Purity wallet. This policy describes information handled by the iOS app and the services it uses.
 
@@ -22,13 +22,13 @@ The service also stores notification preferences, language, app version, and a l
 
 ## Error diagnostics
 
-PurityWallet includes Bugsnag error-reporting software operated by SmartBear. When the app's Do Not Track setting is off, Bugsnag may receive crash reports, error details, app and device information, diagnostic breadcrumbs, and a pseudonymous device identifier. These reports help diagnose app failures. Enable Do Not Track in PurityWallet settings to disable Bugsnag reporting for subsequent errors. Information already received by Bugsnag is subject to SmartBear's policies and retention practices.
+PurityWallet does not send crash reports, error details or diagnostic data to the project or to an error-reporting service. If you allow your device to share analytics with app developers, Apple may provide crash reports to the developer under Apple's own terms.
 
-PurityWallet does not use this information for advertising or cross-app tracking, and this project does not sell it. Firebase Analytics collection and automatic Firebase Messaging initialization are disabled in the iOS app.
+PurityWallet does not use information for advertising or cross-app tracking, and this project does not sell it. Firebase Analytics collection and automatic Firebase Messaging initialization are disabled in the iOS app.
 
 ## Service providers and links
 
-The BitcoinPurity notification service processes information as described in this policy. Electrum servers, Apple Push Notification service, and Bugsnag process information as needed to provide the functions described above, under their respective terms and privacy policies. PurityWallet may link to third-party services and websites that have their own privacy practices.
+The BitcoinPurity notification service processes information as described in this policy. Electrum servers and Apple Push Notification service process information as needed to provide the functions described above, under their respective terms and privacy policies. PurityWallet may link to third-party services and websites that have their own privacy practices.
 
 ## Your choices and deletion
 
